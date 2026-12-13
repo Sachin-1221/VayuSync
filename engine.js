@@ -1,14 +1,15 @@
 // Thresholds from the VayuSync concept. These are demo rules, not clinical criteria.
 const scenarios = {
-  timing: ['Tap challenge','Tap the trainer as the inhale cue begins.','hand'],
+  timing: ['Tap challenge','Measure a screen tap against a visual cue.','hand'],
   late: ['Late press','See a press that comes 720 ms after the cue.','timer'],
   shake: ['Skipped shake','See what happens when preparation is skipped.','move-vertical'],
   short: ['Short hold','The simulated hold ends after 4 seconds.','hourglass'],
-  clean: ['Textbook puff','Watch a complete, well-timed sequence.','badge-check'],
+  clean: ['Aligned example','Explore a scripted +120 ms interval.','badge-check'],
   noise: ['Unclear signal','See how missing evidence triggers a retry.','audio-lines']
 };
 function sample(kind) {
-  return {kind, at:Date.now(), shake:kind==='shake'?0:4, angle:8,
+  if(kind==='timing')return {kind,at:Date.now(),delay:null};
+  return {kind,example:true,shake:kind==='shake'?0:4, angle:8,
     delay:kind==='late'?720:['noise','timing'].includes(kind)?null:120,
     inhale:3.6, hold:kind==='short'?4:10};
 }
@@ -26,33 +27,37 @@ const checklist = [
  ['Rinse reminder','A conditional reminder for inhaled corticosteroid users.'],
  ['Record attempt','Review the session and its practice feedback.']
 ];
+function isTap(s){return s.kind==='timing' && !s.example}
+function tapLabel(delay){
+  if(delay===null)return 'Missed · Retry';
+  return delay < -150 ? 'Early' : delay > 400 ? 'Late' : 'Inside game window';
+}
 function audit(s) {
+  if(isTap(s))throw new TypeError('Examples only');
   const sync = s.delay===null ? null : s.delay>=-150 && s.delay<=400;
   const values = {
     2:[s.shake>=3,s.shake+' cycles · target ≥3'],
     4:[Math.abs(s.angle)<=20,s.angle+'° tilt · target ≤20°'],
-    6:[sync,sync===null?(s.kind==='timing'?'No tap recorded':'Signal unclear'):signed(s.delay)+' ms · target −150 to +400 ms'],
+    6:[sync,sync===null?('Signal unclear'):signed(s.delay)+' ms · target −150 to +400 ms'],
     7:[s.inhale>=3,s.inhale+' s · target ≥3 s'],
     8:[s.hold>=8,s.hold+' s · target ≥8 s']
   };
   const rows=checklist.map(([name],i)=>{
-    const [pass,note]=values[i]??[true,i===11?'Session recorded':i===10?'Reminder shown':'Simulated step'];
+    const [pass,note]=values[i]??[true,'Simulated prompt'];
     return {name,pass,note};
   });
-  const count=rows.filter(r=>r.pass).length;
-  const score=sync===null ? null : Math.round(count/12*100);
-  const tip=sync===null?(s.kind==='timing'?'miss':'noise'):s.shake<3?'shake':s.angle>20?'seal':!sync?(s.delay<0?'early':'late'):s.inhale<3?'inhale':s.hold<8?'short':'clean';
-  return {rows,count,score,tip};
+  const tip=sync===null?'noise':s.shake<3?'shake':s.angle>20?'seal':!sync?(s.delay<0?'early':'late'):s.inhale<3?'inhale':s.hold<8?'short':'clean';
+  return {rows,tip};
 }
 function signed(n){return (n>0?'+':'')+n}
 const tips={
-  late:['The press came a little late. Try pressing just as you start to breathe in slowly.','आपने थोड़ी देर से दबाया। धीरे से साँस अंदर लेना शुरू करते ही दबाएँ।','ಒತ್ತುವುದು ಸ್ವಲ್ಪ ತಡವಾಯಿತು. ನಿಧಾನವಾಗಿ ಉಸಿರು ಎಳೆಯಲು ಆರಂಭಿಸಿದ ತಕ್ಷಣ ಒತ್ತಿ.'],
-  early:['That press was early. Wait for the inhale cue, then tap the trainer.','आपने जल्दी दबाया। साँस लेने के संकेत पर ट्रेनर दबाएँ।','ಬೇಗ ಒತ್ತಿದ್ದೀರಿ. ಉಸಿರೆಳೆಯುವ ಸೂಚನೆ ಬಂದಾಗ ಒತ್ತಿ.'],
-  shake:['The shake was missed. Watch the trainer shake before it moves up.','आप हिलाना भूल गए। ट्रेनर को ऊपर लाने से पहले हिलाते हुए देखें।','ಅಲುಗಾಡಿಸುವ ಹಂತ ತಪ್ಪಿದೆ. ಮೇಲೆತ್ತುವ ಮೊದಲು ತರಬೇತಿ ಸಾಧನವನ್ನು ಅಲುಗಾಡಿಸುವುದನ್ನು ನೋಡಿ.'],
-  short:['The hold ended early. Watch the countdown to see the full hold phase.','यह चरण जल्दी खत्म हुआ। पूरी उलटी गिनती देखें।','ಈ ಹಂತ ಬೇಗ ಮುಗಿಯಿತು. ಪೂರ್ಣ ಕ್ಷಣಗಣನೆಯನ್ನು ನೋಡಿ.'],
-  seal:['Check the angle. Keep the trainer upright during the practice round.','ट्रेनर को सीधा रखें।','ತರಬೇತಿ ಸಾಧನವನ್ನು ನೇರವಾಗಿ ಹಿಡಿಯಿರಿ.'],
-  inhale:['The inhale was short. Follow the slow airflow cue for the full interval.','धीरे से साँस लेने के पूरे संकेत का पालन करें।','ನಿಧಾನವಾಗಿ ಉಸಿರೆಳೆಯುವ ಸೂಚನೆಯನ್ನು ಕೊನೆಯವರೆಗೂ ಅನುಸರಿಸಿ.'],
-  clean:['Great timing! The press and inhale were in sync. All twelve steps are complete.','बहुत बढ़िया! आपने साँस लेने के साथ ही दबाया। सभी बारह चरण पूरे हुए।','ಚೆನ್ನಾಗಿದೆ! ನೀವು ಉಸಿರೆಳೆಯುವಾಗ ಸರಿಯಾಗಿ ಒತ್ತಿದ್ದೀರಿ. ಎಲ್ಲಾ ಹನ್ನೆರಡು ಹಂತಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ.'],
-  miss:['No tap was recorded. Try again and tap once when the inhale cue appears.','कोई टैप दर्ज नहीं हुआ। साँस लेने का संकेत दिखते ही एक बार टैप करें।','ಟ್ಯಾಪ್ ದಾಖಲಾಗಿಲ್ಲ. ಉಸಿರೆಳೆಯುವ ಸೂಚನೆ ಕಾಣಿಸಿದಾಗ ಒಮ್ಮೆ ಟ್ಯಾಪ್ ಮಾಡಿ.'],
-  noise:['The signal was unclear. Try a quieter setting before repeating the simulation.','संकेत स्पष्ट नहीं था। शांत जगह में फिर से अभ्यास करें।','ಸಂಕೇತ ಸ್ಪಷ್ಟವಾಗಿಲ್ಲ. ನಿಶ್ಶಬ್ದ ಸ್ಥಳದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.']
+  late:['In this example, the press came late. Try tapping when the screen changes.','इस उदाहरण में दबाने में देर हुई। स्क्रीन बदलते ही टैप करें।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಒತ್ತುವುದು ತಡವಾಯಿತು. ಪರದೆ ಬದಲಾದಾಗ ಟ್ಯಾಪ್ ಮಾಡಿ.'],
+  early:['This example shows an early press.','इस उदाहरण में जल्दी दबाया गया।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಬೇಗ ಒತ್ತಲಾಗಿದೆ.'],
+  shake:['The shake was skipped in this example.','इस उदाहरण में हिलाना छूट गया।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಅಲುಗಾಡಿಸುವ ಹಂತ ತಪ್ಪಿದೆ.'],
+  short:['This example shows a short hold.','इस उदाहरण में साँस थोड़ी देर ही रोकी गई।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಸ್ವಲ್ಪ ಸಮಯ ಮಾತ್ರ ಉಸಿರು ಹಿಡಿಯಲಾಗಿದೆ.'],
+  seal:['Check the angle in this example.','इस उदाहरण में कोण देखें।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಕೋನವನ್ನು ನೋಡಿ.'],
+  inhale:['This example shows a short inhale.','इस उदाहरण में साँस थोड़ी देर ही ली गई।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಉಸಿರಾಟದ ಸಮಯ ಕಡಿಮೆಯಾಗಿದೆ.'],
+  clean:['In this example, the two events are close together.','इस उदाहरण में दोनों घटनाएँ लगभग एक साथ हुईं।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಎರಡೂ ಘಟನೆಗಳು ಬಹುತೇಕ ಒಂದೇ ಸಮಯದಲ್ಲಿ ನಡೆದಿವೆ.'],
+  miss:['No tap was recorded. Try again.','कोई टैप दर्ज नहीं हुआ। फिर कोशिश करें।','ಟ್ಯಾಪ್ ದಾಖಲಾಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'],
+  noise:['This example has no clear release signal. Try again.','इस उदाहरण में दबाव छोड़ने का संकेत स्पष्ट नहीं है। फिर कोशिश करें।','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಬಿಡುಗಡೆಯ ಸಂಕೇತ ಸ್ಪಷ್ಟವಾಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.']
 };

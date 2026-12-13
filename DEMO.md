@@ -1,27 +1,20 @@
-# VayuSync Pro · Rehearsal guide
+# VayuSync Pro · 45-second walkthrough
 
-## Before recording
+Use the [anonymous browser demo](downloads/VayuSync-Competition.html) offline. Check for the Anonymous badge, turn up media volume and select English under Example audio. Keep the badge and simulation labels visible. A judge can use the screen without a trainer, medicine or a breathing exercise.
 
-Keep Demo mode visible. Use a current phone, raise media volume, turn on Do Not Disturb and check the speaker. Open the guide once. Start with **SH → Restore sample history** on a demo profile only. Switch on airplane mode if you want to show offline behavior. Use only the on-screen trainer.
+| Time | Action and suggested words |
+| --- | --- |
+| 0–6 s | Show Home. “Did the press and the breath line up? Imagine a pharmacist helping one learner practise with a drug-free trainer.” |
+| 6–14 s | Tap **Start tap challenge**. “Choose when to tap. That number is the time from the screen cue to your touch.” |
+| 14–22 s | Tap **Try again**. Invite a deliberately different tap. “Compare both attempts. Minus means early, plus means late. We haven’t measured a breath.” |
+| 22–32 s | Open **Practice → Late press**. “Here’s a simulation. The example release comes 720 milliseconds after the example breath.” Play the English clip. Show the language selector. |
+| 32–38 s | Choose **Other examples → Unclear signal**. “If we couldn’t identify a release, we would explain the gap and ask for a retry.” |
+| 38–45 s | “Next we would test release and breath onset separately, then check timing against independent references.” |
 
-## A three-part pitch
+If a tap is missed, show **Retry** and repeat. If time is short, skip playback before cutting off a judge’s attempt. A missed tap has no measured delay. The game window of −150 to +400 ms is illustrative.
 
-**1. The problem — about 10 seconds**
+**13 December 2026 disclosure.** This is an HTML/WebView concept demo. Only the screen timing is interactive measurement. No microphone, camera, AI or trainer detection runs. Do not present a rehearsal, scripted example or browser test as a hardware trial.
 
-Show the dashboard and open **How to use**. Say “An inhaler instruction sheet can explain the steps. It can’t show you whether you pressed too late. VayuSync explores how a phone could give you that feedback offline.”
+For the loaned iQOO, use [anonymous mode](README.md#anonymous-competition-mode) only with organizer permission. Never record confidential device screens or identifiers. Confirm the stage’s duration, recording and attribution requirements with the organizers. The script length is a rehearsal choice.
 
-**2. The mistake — about 35 seconds**
-
-Select **Practice → Late press → Begin session**. Say “This is a simulation. We’ve modeled what a microphone and camera might pick up during a practice attempt.” Let the cue play. Point out the +720 ms delay. On the report, play the English tip, switch to Kannada or Hindi and expand the timing details. Show the missed seventh check.
-
-**3. The retry — about 35 seconds**
-
-Select **Tap challenge**. Say “Now the phone measures my actual tap against a visual cue. The rest of the readings are examples.” Tap once as **Inhale now** appears. Show the actual delay even if you miss. Open **History** to compare the two attempts. Close with “Our next test is whether real phone sensors can identify these events reliably with a drug-free trainer.”
-
-For a longer walkthrough, add **Unclear signal**. Show that the app withholds a score when it lacks evidence. Use **Print / PDF** for the sample handoff.
-
-## Competition boundaries
-
-The team's documents describe idea submission, a mentored prototype video and a live final. Treat this build and the accompanying browser recording as rehearsal material. The supplied recording is automated, with coach audio added to match playback. It is not a real-device validation run.
-
-Before submitting, confirm the current [official terms](https://iqoobuilderscup.reskilll.com/) for the applicable stage, especially permitted work dates, prior prototypes, AI assistance, source attribution, tracking requirements, recording rules and duration. Preserve the development history. Do not present the simulation as real sensor analysis, a clinical result, or work completed during another round.
+[Pitch](SUBMISSION.md) · [Plan by round](ROADMAP.md) · [Private bench protocol](BENCH.md)

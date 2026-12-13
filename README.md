@@ -1,50 +1,63 @@
-# VayuSync Pro
+# Did the press and the breath line up?
 
-An offline iQOO Builders Cup concept demo for learning how inhaler technique feedback could work. It runs in a mobile browser or a local Android WebView. There is no backend or sign-in.
+**VayuSync Pro · HealthTech** explores how a pharmacist could help one learner practise with a drug-free pressurised metered-dose inhaler trainer. Try two screen taps, compare their timing, then play a clearly labelled example in English, Hindi or Kannada.
 
-**Use the on-screen trainer only.** No medication, inhalation or breath-holding is needed. This is an educational simulation. It cannot assess real technique, diagnose illness, or recommend a dose. Follow the instructions for your device and care team.
+[Pitch and sources](SUBMISSION.md) · [One-page PDF](downloads/VayuSync-Round1.pdf) · [45-second demo](DEMO.md) · [Roadmap](ROADMAP.md) · [Bench protocol](BENCH.md)
 
-## Download the demo
+## Download and try
 
-[Android APK](downloads/VayuSync-demo.apk) · [Kali Linux ADB installer with APK](downloads/VayuSync-Kali.zip) · [Rehearsal guide](DEMO.md)
+[Android APK v1.1](downloads/VayuSync-demo.apk) · [Kali ADB installer with the same APK](downloads/VayuSync-Kali.zip) · [Personal browser demo](downloads/VayuSync-Round1.html) · [Anonymous browser demo](downloads/VayuSync-Competition.html)
 
-On GitHub, open the file and choose **Download raw file**. For Kali, connect one unlocked Android phone with USB debugging enabled, approve the computer on your phone and run these commands.
+On GitHub, choose **Download raw file**. Open the downloaded HTML in a current browser. On a personal Android phone, open the APK and choose **Update** if Android offers it. Keep Android System WebView current. The APK requests no permissions. Do not uninstall to resolve a signing conflict. That can erase local data.
+
+1. Enter an optional display name or **Continue as guest**. No account is required.
+2. Select **Start tap challenge**. Tap the button when it turns blue, or use Space. Only the screen is needed. No medication, breathing exercise or actual inhaler is involved.
+3. Select **Try again** and compare the last two recorded taps. A negative delay is early. A positive delay is after the cue. The game window of −150 to +400 ms is illustrative. Input and rendering latency matter. A missed tap produces Retry.
+4. Open **Practice → Late press** to explore the scripted +720 ms case and hear the recorded clip. **Unclear signal** illustrates a missing release and Retry. These simulations do not add attempts. Previous scripted records remain in a separate archive.
+5. Open **History** for older attempts. **Print / PDF** omits the profile. Use your device’s print service if available.
+
+## Change your name on a phone
+
+Tap the person icon or initials in the upper right → **Profile & settings → Edit name → Save**. Cancel discards the edit. **Remove name** returns to Guest and preserves practice history. **Clear history** leaves the name and language alone. Names are stored separately, never assigned to past attempts and never sent anywhere. Anyone sharing the device can see its history. Guest mode still saves attempts. If storage fails, the app warns that changes are temporary.
+
+## Anonymous competition mode
+
+**Use only anonymous mode on the loaned iQOO when permitted.** Open the [dedicated HTML](downloads/VayuSync-Competition.html) for a permanently anonymous build. It skips the prompt, disables editing, bypasses saved profile, language and history, and writes none of them. Close the page after use. Adding `?competition=1` before the hash also works on a served copy. Verify the **Anonymous** badge before handing over the device. Do not export files on confidential hardware without authorization.
+
+On Kali Linux, with ADB installed and a single authorized USB phone, extract the ZIP into a fresh directory. Only use USB debugging when allowed.
 
 ```bash
 cd ~/Downloads
-unzip VayuSync-Kali.zip -d VayuSync-Kali
-bash VayuSync-Kali/install.sh
+unzip VayuSync-Kali.zip -d VayuSync-1.1
+cd VayuSync-1.1
+bash install.sh --competition
 ```
 
-The script checks the APK checksum, installs it with ADB and verifies that the app opens in the foreground.
+For personal installation use `bash install.sh` instead. The script checks SHA-256, runs `adb -d install -r`, restarts this app and checks its foreground activity. It never uninstalls. To launch anonymously again without reinstalling, run `adb -d shell am start -S -W -n in.vayusync.demo/.MainActivity --ez competition true`. The Android flag applies to that launch. Opening the normal launcher icon can return to personal mode. Prefer the dedicated anonymous HTML for repeated judging.
 
-## Try it
+APK SHA-256 · `126b506745b076398c4190250c9e6047d0c18f979dc0066990a5801d4d92f3f7`
 
-- Open the downloaded `VayuSync.html` in a current browser. All imagery, fonts, and speech are included. Use the Android demo APK on a test phone with an updated Android System WebView. The manifest requests no permissions. Android 8+ is the manifest minimum, though an up-to-date WebView is needed for modern JavaScript.
-- Tap **How to use**, then **Practice**. Pick **Late press** and tap **Begin session**. Watch the simulated shake, airflow, press, and hold phases. The 20-second sequence compresses the illustrative hold timer.
-- On the scorecard, choose English, Hindi, or Kannada. Press Play to hear the correction. Expand **Timing & signal details** and scroll to the highlighted check.
-- Choose **Practice again → Tap challenge**. Tap the trainer once when **Inhale now** appears, about eight seconds in. The input window opens one second before the cue so you can try an early press. Missing the cue entirely gives a retry. On desktop you can also press Space with focus outside the buttons.
-- Review **History**, choose an attempt, and select **Print / PDF** to use your device’s print service. The dashboard chart opens the last scored attempt for each displayed day. The average includes all scored attempts within the selected range.
-- **SH → Restore sample history** replaces current attempts with seven illustrative records. **Clear history** removes every record. Both ask for confirmation. Storage belongs to the local WebView or browser profile. A browser that blocks local storage only retains the current page’s activity.
+## What works today
 
-## What to demonstrate
+**13 December 2026 disclosure.** The original HTML/WebView concept demo combined a tap with scripted checks. This Round 1 revision measures only elapsed screen time, with no inhaler grade. It works offline with bundled fonts, images and synthesized speech. There is no camera, microphone, network, analytics, AI inference or clinical assessment.
 
-| Scenario | Expected result |
-| --- | --- |
-| Late press | +720 ms, step 7 missed, 11/12 |
-| Skipped shake | No shake cycles, step 3 missed, 11/12 |
-| Short hold | 4 simulated seconds, step 9 missed, 11/12 |
-| Textbook puff | +120 ms, 12/12 |
-| Unclear signal | Retry, no numeric score |
-| Tap challenge | Tap relative to the visual cue, within −150 to +400 ms for a pass |
+**Untested on hardware.** An offline Chromium test covers profiles, comparisons, storage isolation, printed text and clip playback. The APK and ZIP copy use version code 2, the original package and the same signing certificate as version 1. Phone installation, in-place upgrade, Android printing, fluent speaker review and native sensors still require testing.
 
-The tap is timed with the browser performance clock and includes display and input latency. The other readings, waveform, visual checks, reminders and example sessions are synthetic. The device does not activate its microphone or camera. The illustrative rules come from the team's blueprint and have no clinical validation. Voice tips use a fixed phrase library. There is no inference engine, cryptographic audit chain, or measured NPU performance.
+A future Android experiment would use AudioRecord to investigate trainer release and breath onset separately. CameraX and MediaPipe Hand Landmarker would cross-check visible movement. A hand point alone cannot prove release. Timing accuracy requires independent synchronized references. See the [round-by-round plan](ROADMAP.md) for technical gates and fallbacks.
 
-## Run from source
+## Build and test
 
-From the repository root, run `python3 -m http.server 3000` and open the root page in your browser. Alternatively, run `python3 bundle.py VayuSync.html` for the single-file copy. To run the smoke checks with Node, Playwright and Chromium installed, run `node test.cjs VayuSync.html`. Set `CHROMIUM` to your browser executable if it differs from `/usr/bin/chromium`. The test advances the session clock to exercise all outcomes quickly.
+From the repository root, run the commands below with Python 3, Node, Playwright, Chromium and Poppler’s pdftotext installed. Set `CHROMIUM` if the executable differs from `/usr/bin/chromium`. To serve the separate source files for development, use `python3 -m http.server 3000`.
 
-For Android, open the `android` directory in Android Studio with SDK 35, JDK 17, Gradle 8.9, and Python 3 on PATH. Build the debug APK with `gradle :app:assembleDebug` from that directory. The asset task bundles the same HTML used by the browser. The supplied demo APK was built with AAPT2, Eclipse ECJ, D8 and apksig directly. A local rebuild uses a different signing key. Uninstalling an earlier build deletes its local history.
+```bash
+python3 bundle.py VayuSync-Round1.html
+python3 bundle.py --competition downloads/VayuSync-Competition.html
+node test.cjs VayuSync-Round1.html
+```
+
+The test intercepts the page locally, rejects external requests, exercises first launch, multiple scripts, keyboard and touch, all three example voices, print privacy, history and storage failure. The [optional WAV utility](BENCH.md) runs separately.
+
+For Android, open `android` in Android Studio with SDK 35, JDK 17, Gradle 8.9 and Python 3 on PATH. Run `gradle :app:assembleDebug` there. The asset task bundles the personal HTML. The supplied demo APK was built with AAPT2, Eclipse ECJ, D8 and apksig directly. A local build uses a different signing key. Keep signing materials private.
 
 ## Credits
 

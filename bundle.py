@@ -2,14 +2,20 @@
 import base64
 import json
 import re
-import sys
+import argparse
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
 def data(path, mime):
     return f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode()
 
+parser = argparse.ArgumentParser()
+parser.add_argument('output', nargs='?', default='VayuSync.html')
+parser.add_argument('--competition', action='store_true')
+args = parser.parse_args()
 html = (root / 'index.html').read_text()
+if args.competition:
+    html = html.replace('data-competition="false"', 'data-competition="true"')
 css = (root / 'style.css').read_text()
 for path in (root / 'assets').iterdir():
     if path.suffix in ('.woff2', '.webp'):
@@ -26,4 +32,4 @@ for js in ['assets/icons.js', 'engine.js', 'app.js']:
 licenses = '\n'.join(p.read_text() for p in sorted((root / 'assets').glob('*-LICENSE')))
 html = html.replace('</body>', '<!--\n' + licenses.replace('--', '- -') + '\n-->\n</body>')
 assert not re.search(r'(?:src="|url\()?assets/', html)
-Path(sys.argv[1] if len(sys.argv)>1 else 'VayuSync.html').write_text(html)
+Path(args.output).write_text(html)

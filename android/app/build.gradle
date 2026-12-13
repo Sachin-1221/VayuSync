@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+android {
+    namespace 'in.vayusync.demo'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'in.vayusync.demo'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0-demo'
+    }
+    sourceSets.main.assets.srcDirs = ["$buildDir/demoAssets"]
+}
+def webRoot = file('../..')
+def bundle = file("$buildDir/demoAssets/index.html")
+tasks.register('bundleDemo', Exec) {
+    workingDir webRoot
+    inputs.files(fileTree(webRoot) {
+        include 'index.html', 'style.css', 'engine.js', 'app.js', 'assets/**', 'bundle.py'
+    })
+    outputs.file bundle
+    doFirst { bundle.parentFile.mkdirs() }
+    commandLine 'python3', 'bundle.py', bundle.absolutePath
+}
+preBuild.dependsOn bundleDemo

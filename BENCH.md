@@ -1,6 +1,6 @@
-# Private feasibility protocol
+# Proposed acoustic feasibility protocol
 
-**Untested on hardware.** This is a proposed feasibility screen for a release sound. There is no trial dataset or evidence chart. All settings below are engineering hypotheses.
+**Untested on hardware.** The marker exercise described in [ROADMAP.md](ROADMAP.md) is the first live phone test. This separate acoustic lane is conditional on obtaining an appropriate trainer and synchronized references. This is a proposed feasibility screen for a release sound. There is no trial dataset or evidence chart. All settings below are engineering hypotheses.
 
 ## Trial design
 

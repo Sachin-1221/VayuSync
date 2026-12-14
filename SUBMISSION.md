@@ -1,28 +1,30 @@
-# VayuSync · Did the press and the breath line up?
+# VayuSync — Learn it. Practise it. Remember it.
 
-HealthTech · Round 1 · [One-page pitch](downloads/VayuSync-Round1.pdf) · [Demo](DEMO.md) · [Roadmap](ROADMAP.md)
+HealthTech · Round 1 · [One-page pitch](downloads/VayuSync-Round1.pdf) · [Try it](DEMO.md) · [Roadmap](ROADMAP.md)
 
 ## Submission pitch
 
-In one Indian study, 87 of 100 adults with asthma made at least one inhaler technique error. A separate systematic review found a 45% coordination error rate for metered-dose inhalers. A leaflet cannot answer one question about your own attempt. Did you press as you started breathing in?
+Teaching someone how to use an inhaler is only the first step. In a Pune pilot, technique scores fell from 10/10 in the clinic to an average of 6.9/10 the next day among 30 participants who completed video follow-up.
 
-At a pharmacy counter, a learner would practise twice with a pharmacist and a drug-free pressurised metered-dose inhaler trainer. A phone microphone and a small on-device AI model would look for two sounds separately, the trainer release and the start of inhalation. If either is unclear, the app would explain what it missed and ask for a retry.
+VayuSync proposes an offline learning companion for pharmacists and respiratory educators. A learner practises, rates confidence, sees what happened, tries again and explains the difference. Later, a fresh exercise checks what they remember.
 
-The learner could compare both attempts on one screen and hear feedback in English, Hindi or Kannada, offline and without signing in. We would test whether the learner can explain what changed on the second attempt.
+Our phone prototype starts with CameraX and a harmless marked prop. It will compare a visible press with a screen cue, replay it and ask for a retry when obscured. We will test on-device vision and audio models against simpler baselines. Real trainer release and breath onset need separate reference measurements before we can estimate coordination.
 
-Try the Round 1 demo in airplane mode. Tap early, then late. The phone measures both taps against a screen cue. A separate simulation lets you hear an example and see a retry. Real audio detection remains untested.
+Try the private Round 1 screen session. Its timing is real; inhaler examples are simulated. The learner gets text feedback and example audio in English, Hindi or Kannada, plus a fresh teach-back question. No login is needed.
+
+We will measure independent practice completion and next-day recall, and test whether clinics would fund educator training.
 
 ## Short version
 
-Can a learner hear what changed between two tries? VayuSync proposes offline AI to distinguish trainer release from breath onset at the pharmacy counter. Try two live screen taps and a separate multilingual simulation. Sensor detection is planned.
+VayuSync helps educators test whether learners understand and remember an exercise. Try two taps, confidence before feedback, game replay and a new teach-back question, offline. A camera-based medication-free exercise and on-device AI are proposed for later rounds.
 
 ## Evidence and limits
 
-- [Bopaiah et al., India](https://www.ijprt.org/index.php/pub/article/view/2619) studied 100 adults across several device types. The 87 cases include any technique error. Breath holding was the most frequent error. This is neither a national estimate nor a count of mistimed presses.
-- [Sanchis et al., Chest, 2016](https://pubmed.ncbi.nlm.nih.gov/27060726/) estimated a 45% coordination error rate for metered-dose inhalers (95% CI 41–49%). This international review does not validate our game window or any device threshold.
-- [Natal, Brazil, results and Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC13615514/) reports 512 analysed patients and 8.2% performing every checklist step correctly. This is a separate population and outcome.
-- [Kata](https://synvero-health.com/) describes phone coaching. [US20220319660A1](https://patents.google.com/patent/US20220319660A1/en) describes related timing work. Our question is whether a shared, no-login comparison in the learner’s language makes a retry easier to explain. Adoption and novelty are unproven.
+- [Pune pilot](https://pmc.ncbi.nlm.nih.gov/articles/PMC7567806/) recruited 70 and analysed 30 who sent all requested videos (42%); average score was 6.9/10 on Day 1 (95% CI 6.5–7.2). Clinic-to-home setting changes and incomplete follow-up matter. This supports studying recall; it cannot establish benefits of this app.
+- [Sanchis et al., Chest, 2016](https://pubmed.ncbi.nlm.nih.gov/27060726/) estimated a 45% coordination error rate for metered-dose inhalers in an international review. [Bopaiah et al.](https://www.ijprt.org/index.php/pub/article/view/2619) found errors in 87 of 100 adults across several inhaler types. These outcomes and populations differ.
+- [Confidence in children's inhaler use](https://www.uchicagomedicine.org/forefront/pediatrics-articles/confidence-in-kids-asthma-inhaler-technique-doesnt-always-match-skills) motivates separating self-report from observed practice. The proposed pilot involves adults only.
+- [Prior art, evidence and design decisions](EVIDENCE.md).
 
 ## Disclosure
 
-The team started this HTML/WebView concept on 13 December 2026. The initial demo mixed scripted checks with a timed tap. The revised demo separates them. The +720 ms and unclear-signal examples are scripted. Game thresholds have no clinical meaning. Clips are synthesized and need fluent review. No live AI, microphone, camera, clinical assessment or proven benefit. No partner commitment. [Proposed tests](BENCH.md) require independent release and airflow references before estimating coordination.
+The team began the concept demo on 13 December 2026. Version 1.3 adds a private screen lesson with confidence, tap feedback, a timestamp-based graphic replay, a separate scripted timing question and a human-demonstration handoff. The timing window is a game rule only. No physical press, inhalation, dose, medical competency or clinical effectiveness is measured. Audio examples are prerecorded and translations need fluent review. Native sensing, AI, retention, partner demand and participant outcomes remain untested. No claim of uniqueness or affiliation is made.

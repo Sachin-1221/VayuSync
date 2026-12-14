@@ -397,6 +397,42 @@ dialog .primary{width:100%;margin-top:18px}
  .visual>*,.gauge svg{top:0;left:0;right:0;bottom:0}
  .visual>.device{top:7%;bottom:7%;left:7%;right:7%}
 }
+
+/* Temporary educator-led exercise, visually separate from the learner's personal history. */
+[data-guided=true] .tools .profile{display:none}
+.guided-entry{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.guided-entry .primary{margin-top:auto}
+.session-tag{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:18px;color:#086c61;background:#def5ef;font-size:12px;font-weight:700}
+.guided-progress{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.guided-progress span{flex:1 1 90px;padding:8px;border-radius:9px;background:#e9effa;color:#41516a;font-size:12px;font-weight:650;text-align:center}
+.guided-progress .active{color:white;background:#235ff4}
+.guided-card{display:flex;flex-direction:column;gap:14px}
+.guided-card h1{font-size:28px}
+.guided-card .primary,.guided-card .outline{min-height:48px;text-align:center;white-space:normal;line-height:1.4}
+.guided-language{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#41516a;font-weight:650}
+.guided-language select{border:1px solid #b7c9e1;border-radius:9px;padding:9px 12px;color:#142446;font:inherit;background:white}
+.guided-note{padding:14px;background:#ebf4ff;border:1px solid #dbe8fa;border-radius:12px}
+.guided-note p{margin-top:6px}
+.guided .pairs strong{font-size:clamp(17px,4vw,26px)}
+.guided .pairs small{font-size:12px}
+@media(max-width:400px){.guided-progress span{flex:1 1 42%}.guided-card h1{font-size:24px}}
+.guided .pairs{margin:0}
+.guided-note{padding:11px}
+.guided-card .outline{padding:10px 12px}
+.guided-card .hint{font-size:12px}
+.guided-confidence,.guided-answers{display:grid;gap:9px;grid-gap:9px}
+.guided-answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guided-replay,.guided-quiz{padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.guided-replay h2,.guided-quiz h2{font-size:21px}
+.replay-row{display:grid;grid-template-columns:85px minmax(0,1fr) 69px;gap:5px;align-items:center;min-height:28px}
+.replay-row b{font-size:12px;text-align:right;color:#1d50ba}
+.replay-track{height:16px;position:relative;background:linear-gradient(#bdcee5,#bdcee5) center/100% 2px no-repeat}
+.cue-line{position:absolute;left:50%;height:20px;width:2px;top:-2px;background:#235ff4}
+.replay-dot{position:absolute;height:13px;width:13px;border-radius:50%;top:1px;transform:translateX(-50%);background:#235ff4;border:2px solid white;box-shadow:0 0 0 1px #235ff4}
+.replay-dot.actual{background:#8a5311;box-shadow:0 0 0 1px #8a5311}
+.guided-quiz .replay-row{grid-template-columns:80px minmax(0,1fr)}
+.guided-quiz small,.guided-replay small,.guided-note small{color:#455777;font-size:12px}
+.guided-card details{padding:0;box-shadow:none}
 </style>
 </head>
 <body>
@@ -516,6 +552,36 @@ const stored=read('sessions',[]);
 let sessions=Array.isArray(stored)?stored.filter(s=>s && Object.prototype.hasOwnProperty.call(scenarios,s.kind) &&
   Number.isFinite(s.at) && (s.delay===null || Number.isFinite(s.delay))):[];
 let language=read('lang',0), current, frame, toast, player, playing=false;
+// Guided visits are temporary, self-contained screen practice. Never use personal history.
+let guided=null;
+const guideWords=[
+ {intro:'Choose the learner’s language, then practise two screen taps.',ready:'Tap when the circle turns blue.',wait:'Wait',go:'Tap now',recorded:'Tap recorded',early:'Your tap came before the cue. Wait until the circle turns blue.',late:'Your tap came after the cue. Tap as soon as the circle turns blue.',near:'Your tap was inside the game window. Try again and compare.',miss:'No usable tap was recorded. Ask the educator to show the task again.',second:'Try again',finish:'Compare attempts',human:'Ask for a demonstration',exit:'End session',setup:'Start first attempt',restart:'New guided session',help:'Ask the educator to demonstrate the screen task. Repeat only when you are ready.'},
+ {intro:'सीखने वाले की भाषा चुनें, फिर स्क्रीन पर दो बार अभ्यास करें।',ready:'गोला नीला होने पर टैप करें।',wait:'रुकें',go:'अभी टैप करें',recorded:'टैप दर्ज हुआ',early:'आपने संकेत से पहले टैप किया। गोला नीला होने तक रुकें।',late:'आपने संकेत के बाद टैप किया। गोला नीला होते ही टैप करें।',near:'आपका टैप खेल की तय समय-सीमा में था। फिर कोशिश करें और तुलना करें।',miss:'कोई उपयोगी टैप दर्ज नहीं हुआ। शिक्षक से दोबारा दिखाने को कहें।',second:'फिर कोशिश करें',finish:'दोनों प्रयास देखें',human:'दिखाकर समझाने को कहें',exit:'सत्र समाप्त करें',setup:'पहला प्रयास शुरू करें',restart:'नया सत्र',help:'शिक्षक से स्क्रीन का अभ्यास दिखाने को कहें। तैयार होने पर फिर कोशिश करें।'},
+ {intro:'ಕಲಿಯುವವರ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ, ನಂತರ ಪರದೆಯ ಮೇಲೆ ಎರಡು ಬಾರಿ ಅಭ್ಯಾಸ ಮಾಡಿ.',ready:'ವೃತ್ತ ನೀಲಿ ಬಣ್ಣಕ್ಕೆ ಬದಲಾದಾಗ ಟ್ಯಾಪ್ ಮಾಡಿ.',wait:'ಕಾಯಿರಿ',go:'ಈಗ ಟ್ಯಾಪ್ ಮಾಡಿ',recorded:'ಟ್ಯಾಪ್ ದಾಖಲಾಗಿದೆ',early:'ಸೂಚನೆ ಬರುವ ಮೊದಲು ಟ್ಯಾಪ್ ಮಾಡಿದ್ದೀರಿ. ವೃತ್ತ ನೀಲಿ ಬಣ್ಣಕ್ಕೆ ಬದಲಾಗುವವರೆಗೆ ಕಾಯಿರಿ.',late:'ಸೂಚನೆಯ ನಂತರ ಟ್ಯಾಪ್ ಮಾಡಿದ್ದೀರಿ. ವೃತ್ತ ನೀಲಿ ಬಣ್ಣಕ್ಕೆ ಬದಲಾದ ತಕ್ಷಣ ಟ್ಯಾಪ್ ಮಾಡಿ.',near:'ನಿಮ್ಮ ಟ್ಯಾಪ್ ಆಟದ ಸಮಯದ ಮಿತಿಯೊಳಗಿತ್ತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಮತ್ತು ಹೋಲಿಸಿ.',miss:'ಬಳಸಬಹುದಾದ ಟ್ಯಾಪ್ ದಾಖಲಾಗಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ತೋರಿಸಲು ತರಬೇತುದಾರರನ್ನು ಕೇಳಿ.',second:'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',finish:'ಎರಡು ಪ್ರಯತ್ನಗಳನ್ನು ಹೋಲಿಸಿ',human:'ತೋರಿಸಿ ವಿವರಿಸಲು ಕೇಳಿ',exit:'ಅವಧಿಯನ್ನು ಮುಗಿಸಿ',setup:'ಮೊದಲ ಪ್ರಯತ್ನ ಪ್ರಾರಂಭಿಸಿ',restart:'ಹೊಸ ಅಭ್ಯಾಸ',help:'ಪರದೆಯ ಅಭ್ಯಾಸವನ್ನು ತೋರಿಸಲು ತರಬೇತುದಾರರನ್ನು ಕೇಳಿ. ಸಿದ್ಧವಾದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'}
+];
+const guidedLang=()=>guided?guided.lang:0;
+const guidedWord=key=>guideWords[guidedLang()][key];
+const guidedText=key=>'<span lang="'+['en','hi','kn'][guidedLang()]+'">'+guidedWord(key)+'</span>';
+const guidedLabel=d=>d===null?'miss':d< -150?'early':d>400?'late':'near';
+// Confidence is a separate self-report. A fresh quiz is about the screen cue only.
+const newGuided=(lang=0)=>({lang,attempts:[],confidence:[],pending:null,help:false,quiz:Math.random()<.5?'early':'late',answer:null});
+const studyWords=[
+ ['How sure are you that your tap was near the cue?','Not sure','Somewhat sure','Very sure','Skip','Which event happened first?','Cue','Tap','Correct.','Look again.','One point in this practice example is the cue and one is the tap. Which is earlier?'],
+ ['आपको कितना भरोसा है कि आपने संकेत के पास टैप किया?','पक्का नहीं','कुछ भरोसा है','पूरा भरोसा है','छोड़ें','कौन पहले हुआ?','संकेत','टैप','सही।','फिर देखें।','इस उदाहरण में एक बिंदु संकेत है और दूसरा टैप। कौन पहले है?'],
+ ['ಸೂಚನೆಯ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿರುವ ಬಗ್ಗೆ ನಿಮಗೆ ಎಷ್ಟು ಖಚಿತತೆ ಇದೆ?','ಖಚಿತವಿಲ್ಲ','ಸ್ವಲ್ಪ ಖಚಿತ','ಬಹಳ ಖಚಿತ','ಬಿಟ್ಟುಬಿಡಿ','ಯಾವ ಘಟನೆ ಮೊದಲು ನಡೆಯಿತು?','ಸೂಚನೆ','ಟ್ಯಾಪ್','ಸರಿ.','ಮತ್ತೊಮ್ಮೆ ನೋಡಿ.','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಒಂದು ಬಿಂದು ಸೂಚನೆ ಮತ್ತು ಇನ್ನೊಂದು ಟ್ಯಾಪ್. ಯಾವುದು ಮೊದಲು?']
+];
+function studyWord(i){return '<span lang="'+['en','hi','kn'][guidedLang()]+'">'+studyWords[guidedLang()][i]+'</span>'}
+function guidedReplay(d){
+  if(d===null)return '';
+  const scale=Math.max(500,Math.abs(d)),left=Math.max(5,Math.min(95,50+45*d/scale));
+  const line=(label,pos,text,kind)=>'<div class="replay-row"><small>'+label+'</small><div class="replay-track"><span class="cue-line"></span><span class="replay-dot '+kind+'" style="left:'+pos+'%"></span></div><b>'+text+'</b></div>';
+  return '<section class="guided-replay"><h2>Replay your tap</h2><p class="hint">Earlier ← time → Later. The blue line is the screen cue.</p>'+line('Your tap',left,timingText({delay:d}),'actual')+line('Aligned example',50,'0 ms','ideal')+'<small>Illustration of game alignment only. No camera footage or clinical target.</small></section>';
+}
+function guidedQuiz(g){
+  const keys=['cue','tap'],ans=g.quiz==='early'?'tap':'cue';
+  return '<section class="guided-quiz"><h2>Teach it back</h2><p>'+studyWord(10)+'</p><div class="replay-row"><small>'+studyWord(6)+'</small><div class="replay-track"><span class="cue-line"></span><span class="replay-dot ideal" style="left:50%"></span></div></div><div class="replay-row"><small>'+studyWord(7)+'</small><div class="replay-track"><span class="cue-line"></span><span class="replay-dot actual" style="left:'+(g.quiz==='early'?23:77)+'%"></span></div></div><b>'+studyWord(5)+'</b>'+
+  (g.answer===null?'<div class="guided-answers">'+keys.map((k,i)=>button('guided-answer:'+k,studyWord(6+i),'outline')).join('')+'</div>':'<p role="status">'+studyWord(g.answer===ans?8:9)+' '+(ans==='tap'?'Tap came before the cue (early).':'Cue came before the tap (late).')+'</p>')+'<small>Independent scripted screen question. No inference about inhaler technique.</small></section>';
+}
 if(![0,1,2].includes(language))language=0;
 const time=d=>new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 const date=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
@@ -613,6 +679,38 @@ function coach(s){
     <div class="player">${button('listen',icon('play',21),'round')}<div class="wave">${wave}</div><span>Listen</span></div>
   </section>`;
 }
+function guidedView(){
+  if(!guided)guided=newGuided();
+  const g=guided, a=g.attempts, last=a[a.length-1];
+  const tag='<span class="session-tag">'+icon('shield-check',16)+' Guided screen practice · memory only</span>';
+  const select='<label class="guided-language">Learner language <select id="guidedLang" aria-label="Learner language">'+['English','हिन्दी','ಕನ್ನಡ'].map((n,i)=>'<option value="'+i+'" '+(g.lang===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
+  const exit=button('guided-exit',guidedText('exit'),'outline');
+  const restart=button('guided-new',guidedText('restart'),'outline');
+  const progress='<div class="guided-progress" aria-label="Guided session progress">'+['1 · Prepare','2 · First tap','3 · Repeat','4 · Review'].map((v,i)=>'<span class="'+(i===(g.help||a.length===2?3:a.length===1?2:0)?'active':'')+'">'+v+'</span>').join('')+'</div>';
+  const meta='<p class="hint">Screen timing only. No inhaler, breathing exercise, clinical grade or sensor capture. No results are saved.</p>';
+  if(g.pending)return '<div class="narrow guided">'+tag+progress+'<section class="card guided-card"><h1>Before the result</h1><p>'+studyWord(0)+'</p>'+select+'<div class="guided-confidence">'+[1,2,3,4].map((i)=>button('guided-confidence:'+i,studyWord(i),i===4?'outline':'primary')).join('')+'</div><small>Your confidence is a self-report. It does not change the measured result.</small>'+exit+'</section>'+meta+'</div>';
+  if(!a.length&&!g.help)return '<div class="narrow guided">'+tag+progress+'<section class="card guided-card"><h1>Educator-led practice</h1><p>'+guidedText('intro')+'</p>'+select+'<p>One learner, two taps, one explanation. The educator stays with the learner.</p>'+button('guided-start',guidedText('setup'),'primary')+exit+'</section>'+meta+'</div>';
+  const result=d=>d===null?'Retry':timingText({delay:d});
+  const pair='<div class="pairs">'+[0,1].map(i=>'<div><small>'+(i===0?'First tap':'Second tap')+'</small><strong>'+(a.length>i?result(a[i]):'—')+'</strong><small>'+(a.length>i?tapLabel(a[i]):'Waiting')+'</small></div>').join('')+'</div>';
+  const both=a.length===2&&a.every(v=>v!==null);
+  const delta=both?Math.abs(a[0])-Math.abs(a[1]):null;
+  const change=both?(delta===0?'Both taps were equally far from the cue.':Math.abs(delta)+' ms '+(delta>0?'closer to':'farther from')+' the screen cue.'):a.length===2?'Comparison unavailable. At least one attempt had no usable tap.':'Compare after the second attempt.';
+  const confidence=g.confidence[a.length-1];
+  const confidenceNote=confidence===3&&last!==null&&last!==undefined&&guidedLabel(last)!=='near'?'Your confidence and the screen result differ. Ask the learner to describe what happened.':confidence&&confidence!==4&&last!==null&&last!==undefined?'Confidence was recorded separately from the tap.': '';
+  const review=g.help?'Show the learner':a.length===2?(both?'Practice complete':'Retry needed'):'One correction';
+  const spoken=last===undefined?'miss':guidedLabel(last);
+  const correction=g.help?guidedText('help'):a.includes(null)?guidedText('miss'):guidedText(spoken);
+  return '<div class="narrow guided">'+tag+progress+'<section class="card guided-card" aria-live="polite"><h1>'+review+'</h1>'+pair+'<p>'+change+'</p>'+select+'<div class="guided-note"><b>'+ (g.help?'Human demonstration requested': 'What the screen observed')+'</b><p>'+correction+'</p>'+(confidenceNote&&!g.help?'<small>'+confidenceNote+'</small>':'')+'</div>'+
+   
+   (g.help||a.length===2?restart:button('guided-start',guidedText('second'),'primary'))+
+   (!g.help?button('guided-help',guidedText('human'),'outline'):'')+exit+(a.length&&!g.help?button('guided-listen',icon('play',18)+' Replay example audio','outline')+'<p class="hint">Prerecorded example; the correction text above responds to the screen tap.</p>':'')+(a.length&&!g.help&&last!==null?'<details open><summary>See your tap beside an aligned example</summary>'+guidedReplay(last)+'</details>':'')+
+   (a.length===2&&!g.help?guidedQuiz(g):'')+'</section>'+meta+'</div>';
+}
+function showGuided(){
+  current=null;cancelAnimationFrame(frame);stopAudio();
+  document.body.dataset.guided='true';
+  main.innerHTML=guidedView();window.scrollTo(0,0);main.focus({preventScroll:true});
+}
 function home(){
   return `<div class="dashboard">
     <section class="hero">
@@ -621,6 +719,7 @@ function home(){
       <p>Try the timing idea. Tap when the cue turns blue. Only screen timing is measured.</p>
       ${button('begin',icon('play',18)+'Start tap challenge','primary')}
     </section>
+    <section class="card guided-entry"><div class="eyebrow">${icon('shield-check',18)} Educator mode</div><h2>One learner. Two attempts.</h2><p>Guide a private practice session with local-language text, example audio and a clear next step.</p>${button('guided-open','Start guided session '+icon('arrow-right',18),'primary')}</section>
     ${comparison(taps())}
     <section class="card preview">
       <h2><span class="sq">${icon('chart-spline')}</span>Simulated example</h2>
@@ -680,10 +779,12 @@ function report(s){
 }
 function setPlaying(on){
   playing=on;
+  const guideButton=$('[data-action=guided-listen]');
+  if(guideButton)guideButton.textContent=on?'Stop example audio':'Replay example audio';
   if(!$('.player'))return;
   $('.player').classList.toggle('playing',on);
   $('.player button').innerHTML=icon(on?'square':'play',on?17:21);
-  $('.player button').ariaLabel=on?'Stop coach':'Play coach';
+  $('.player button').setAttribute('aria-label',on?'Stop coach':'Play coach');
   $('.player span').textContent=on?'Stop':'Listen';
 }
 function stopAudio(){
@@ -691,10 +792,11 @@ function stopAudio(){
 
   setPlaying(false);
 }
-function listen(){
+function listen(inGuided=false){
   if(playing){stopAudio();return}
-  const tip=$('.coach').dataset.tip;
-  const prefix=['','hi-','kn-'][language];
+  const last=guided&&(guided.attempts.includes(null)?null:guided.attempts[guided.attempts.length-1]);
+  const tip=inGuided?(guidedLabel(last)==='near'?'clean':guidedLabel(last)):$('.coach').dataset.tip;
+  const prefix=['','hi-','kn-'][inGuided?guided.lang:language];
   player=new Audio(voices[prefix+tip]);
   player.onended=()=>setPlaying(false);
   setPlaying(true);
@@ -702,34 +804,36 @@ function listen(){
 }
 
 // Use one monotonic clock. For early taps wait for the actual cue frame before calculating.
-function start(){
+function start(inGuided=false){
   $('#notice').textContent='';stopAudio();cancelAnimationFrame(frame);window.scrollTo(0,0);
-  current={start:performance.now(),wait:1600+Math.random()*900,paused:null,cue:null,input:null};
+  current={start:performance.now(),wait:1600+Math.random()*900,paused:null,cue:null,input:null,guided:inGuided};
   main.innerHTML=`<section class="card capture">
-    <div class="row"><span class="eyebrow">${icon('hand',18)} Screen timing</span>${button('exit',icon('x'),'close')}</div>
-    <h1 id="cue" aria-live="polite">Get ready</h1><p>Press once when the button turns blue.</p>
-    ${button('tap',icon('hand',38)+'Wait','tap')}
+    <div class="row"><span class="eyebrow">${icon('hand',18)} ${inGuided?'Guided screen · attempt '+(guided.attempts.length+1)+'/2':'Screen timing'}</span>${button('exit',icon('x'),'close')}</div>
+    <h1 id="cue" aria-live="polite">${inGuided?guidedText('wait'):'Get ready'}</h1><p>${inGuided?guidedText('ready'):'Press once when the button turns blue.'}</p>
+    ${button('tap',icon('hand',38)+(inGuided?guidedText('wait'):'Wait'),'tap')}
     <p>Tap or press Space · No breathing required</p>
-    <div class="controls">${button('pause',icon('pause',16)+' Pause')}${button('restart',icon('rotate-ccw',16)+' Restart')}</div>
+    <div class="controls">${inGuided?'':button('pause',icon('pause',16)+' Pause')}${button('restart',icon('rotate-ccw',16)+' Restart')}</div>
   </section>`;
   $('.close').setAttribute('aria-label','Exit challenge');
   $('.tap').focus({preventScroll:true});tick();
 }
 function tap(now=performance.now()){
   if(!current||current.paused!==null||current.input!==null||modal.open)return;
-  current.input=now;
-  if(current.cue===null)$('#cue').textContent='Tap recorded';
+  const clock=performance.now();
+  current.input=Number.isFinite(now)&&Math.abs(clock-now)<60000?now:clock;
+  if(current.cue===null)$('#cue').textContent=current.guided?guidedWord('recorded'):'Tap recorded';
 }
 function tick(){
   const c=current, now=performance.now();
   if(now-c.start>=c.wait && c.cue===null){
     c.cue=now;
     $('.tap').classList.add('go');
-    $('.tap').textContent='Tap now';
-    $('#cue').textContent='Go';
+    $('.tap').textContent=c.guided?guidedWord('go'):'Tap now';
+    $('#cue').textContent=c.guided?guidedWord('go'):'Go';
   }
   if(c.cue!==null && (c.input!==null||now-c.cue>=2500)){
     const delay=c.input===null||c.input-c.cue>=2500?null:Math.round(c.input-c.cue);
+    if(c.guided){if(delay===null){guided.attempts.push(null);guided.confidence.push(null)}else guided.pending={delay};showGuided();return}
     const s={kind:'timing',at:Date.now(),delay};
     sessions.unshift(s);save('sessions',sessions);
     current=null;location.hash='report/'+s.at;return;
@@ -756,6 +860,11 @@ function route(){
   current=null;cancelAnimationFrame(frame);stopAudio();
   if(modal.open)modal.close();
   const [name,id]=location.hash.slice(1).split('/');
+  if(name==='guided'){
+    document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current','false'));
+    showGuided();return;
+  }
+  guided=null;delete document.body.dataset.guided;
   const example=name==='example'&&Object.prototype.hasOwnProperty.call(scenarios,id)&&id!=='timing';
   const saved=name==='report'&&sessions.find(s=>s.at===+id);
   const page=example?'practice':saved?'history':Object.prototype.hasOwnProperty.call(titles,name)?name:'overview';
@@ -783,8 +892,19 @@ document.addEventListener('click',e=>{
       sessions=[];save('sessions',sessions);modal.close();location.hash='overview';route();break;
     case 'report':case 'example':location.hash=action+'/'+id;break;
     case 'listen':listen();break;
-    case 'begin':case 'restart':start();break;
-    case 'exit':route();break;
+    case 'guided-open':guided=newGuided();if(location.hash==='#guided')route();else location.hash='guided';break;
+    case 'guided-start':if(guided&&!guided.help&&!guided.pending&&guided.attempts.length<2)start(true);break;
+    case 'guided-confidence':
+      if(guided&&guided.pending&&[1,2,3,4].includes(+id)){guided.attempts.push(guided.pending.delay);guided.confidence.push(+id);guided.pending=null;showGuided()}break;
+    case 'guided-answer':
+      if(guided&&guided.attempts.length===2&&guided.answer===null&&['cue','tap'].includes(id)){guided.answer=id;showGuided();$('.guided-quiz').scrollIntoView({block:'start'})}break;
+    case 'guided-new':guided=newGuided(guidedLang());showGuided();break;
+    case 'guided-help':if(guided){guided.help=true;showGuided()}break;
+    case 'guided-exit':guided=null;location.hash='overview';route();break;
+    case 'guided-listen':if(guided&&guided.attempts.length)listen(true);break;
+    case 'begin':start();break;
+    case 'restart':start(Boolean(current&&current.guided));break;
+    case 'exit':if(current&&current.guided){guided.attempts.push(null);guided.confidence.push(null);showGuided()}else route();break;
     case 'tap':tap();break;
     case 'pause':pause(el);break;
     case 'print':if(location.pathname.startsWith('/android_asset/'))location.href='vayusync://print';else window.print();break;
@@ -796,15 +916,21 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='guidedLang'&&guided){guided.lang=+e.target.value;showGuided();$('#guidedLang').focus();return}
   if(e.target.id==='lang'){
     stopAudio();language=+e.target.value;save('lang',language);
     const p=$('.coach p');p.lang=['en','hi','kn'][language];p.textContent=tips[$('.coach').dataset.tip][language];
   }
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&current&&current.paused===null)pause($('[data-action=pause]'))});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&current&&current.paused===null){
+    if(current.guided){guided.attempts.push(null);guided.confidence.push(null);showGuided()}
+    else pause($('[data-action=pause]'));
+  }
+});
 window.addEventListener('hashchange',route);
 syncProfile();route();
-if(profile===null&&!anonymousMode)nameForm(true);
+if(profile===null&&!anonymousMode&&location.hash!=='#guided')nameForm(true);
 </script>
 <!--
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)

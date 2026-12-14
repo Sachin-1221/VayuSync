@@ -1,20 +1,17 @@
-# VayuSync Pro · 45-second walkthrough
+# VayuSync · 60-second walkthrough
 
-Use the [anonymous browser demo](downloads/VayuSync-Competition.html) offline. Check for the Anonymous badge, turn up media volume and select English under Example audio. Keep the badge and simulation labels visible. A judge can use the screen without a trainer, medicine or a breathing exercise.
+Open the [anonymous HTML demo](downloads/VayuSync-Competition.html). Check Anonymous and airplane mode. Only the screen is needed.
 
-| Time | Action and suggested words |
+| Time | Action |
 | --- | --- |
-| 0–6 s | Show Home. “At a pharmacy, how can a learner tell whether a second try changed anything?” |
-| 6–14 s | Tap **Start tap challenge**. “Choose when to tap. That number is the time from the screen cue to your touch.” |
-| 14–22 s | Tap **Try again**. Invite a deliberately different tap. “Compare both attempts. Minus means early, plus means late. We haven’t measured a breath.” |
-| 22–32 s | Open **Practice → Late press**. “Here’s a simulation. The example release comes 720 milliseconds after the example breath.” Play the English clip. Show the language selector. |
-| 32–38 s | Choose **Other examples → Unclear signal**. “If we couldn’t identify a release, we would explain the gap and ask for a retry.” |
-| 38–45 s | “Next, we’ll test on-device AI for two sounds, trainer release and breath onset. If unsure, retry.” |
+| 0–8 s | “In one Pune pilot of 30 complete video follow-ups, mean inhaler technique scores fell from ten to 6.9 the next day. Can an educator check what a learner understands and remembers?” |
+| 8–22 s | Open **Start guided session**, pick language, start. Tap before blue, choose confidence before the result. Show measured tap and correction. |
+| 22–38 s | Select **Try again**, tap near/after blue and choose confidence. Compare the pair. The aligned graphic illustrates screen timing only. |
+| 38–50 s | Scroll to **Teach it back** and answer a new event-order question. Show **Ask for a demonstration** or replay the labeled audio example if time permits. |
+| 50–60 s | End the session. “Next, a camera observes a harmless physical press; a hidden marker must produce no usable result. We want to check recall the next day.” |
 
-If a tap is missed, show **Retry** and repeat. If time is short, skip playback before cutting off a judge’s attempt. A missed tap has no measured delay. The game window of −150 to +400 ms is illustrative.
+Show Retry if a tap is missed; explain why comparison is unavailable. No sensing or clinical claim. The 60-second duration is a rehearsal target. The full educator lesson can be rehearsed at two minutes. No video bundled; record an authentic phone walkthrough separately if required.
 
-**13 December 2026 disclosure.** This is an HTML/WebView concept demo. Only the screen timing is interactive measurement. No microphone, camera, AI or trainer detection runs. Do not present a rehearsal, scripted example or browser test as a hardware trial.
+## After selection
 
-For the loaned iQOO, use [anonymous mode](README.md#anonymous-competition-mode) only with organizer permission. Never record confidential device screens or identifiers. Confirm the stage’s duration, recording and attribution requirements with the organizers. The script length is a rehearsal choice.
-
-[Pitch](SUBMISSION.md) · [Plan by round](ROADMAP.md) · [Private bench protocol](BENCH.md)
+The judge chooses an early or late press of a harmless prop. Show a measured physical event relative to a screen cue, its reference-tested timing category, real replay, correction and repeat. When the judge covers the marker, refuse the physical result. Educator observations may be entered separately without overriding device evidence. If any sensor lacks dependable evidence, demonstrate the supported component alone. No breath, diagnosis, medicine or dose assessment.

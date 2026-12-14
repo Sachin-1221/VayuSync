@@ -389,3 +389,39 @@ dialog .primary{width:100%;margin-top:18px}
  .visual>*,.gauge svg{top:0;left:0;right:0;bottom:0}
  .visual>.device{top:7%;bottom:7%;left:7%;right:7%}
 }
+
+/* Temporary educator-led exercise, visually separate from the learner's personal history. */
+[data-guided=true] .tools .profile{display:none}
+.guided-entry{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.guided-entry .primary{margin-top:auto}
+.session-tag{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:18px;color:#086c61;background:#def5ef;font-size:12px;font-weight:700}
+.guided-progress{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.guided-progress span{flex:1 1 90px;padding:8px;border-radius:9px;background:#e9effa;color:#41516a;font-size:12px;font-weight:650;text-align:center}
+.guided-progress .active{color:white;background:#235ff4}
+.guided-card{display:flex;flex-direction:column;gap:14px}
+.guided-card h1{font-size:28px}
+.guided-card .primary,.guided-card .outline{min-height:48px;text-align:center;white-space:normal;line-height:1.4}
+.guided-language{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#41516a;font-weight:650}
+.guided-language select{border:1px solid #b7c9e1;border-radius:9px;padding:9px 12px;color:#142446;font:inherit;background:white}
+.guided-note{padding:14px;background:#ebf4ff;border:1px solid #dbe8fa;border-radius:12px}
+.guided-note p{margin-top:6px}
+.guided .pairs strong{font-size:clamp(17px,4vw,26px)}
+.guided .pairs small{font-size:12px}
+@media(max-width:400px){.guided-progress span{flex:1 1 42%}.guided-card h1{font-size:24px}}
+.guided .pairs{margin:0}
+.guided-note{padding:11px}
+.guided-card .outline{padding:10px 12px}
+.guided-card .hint{font-size:12px}
+.guided-confidence,.guided-answers{display:grid;gap:9px;grid-gap:9px}
+.guided-answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guided-replay,.guided-quiz{padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.guided-replay h2,.guided-quiz h2{font-size:21px}
+.replay-row{display:grid;grid-template-columns:85px minmax(0,1fr) 69px;gap:5px;align-items:center;min-height:28px}
+.replay-row b{font-size:12px;text-align:right;color:#1d50ba}
+.replay-track{height:16px;position:relative;background:linear-gradient(#bdcee5,#bdcee5) center/100% 2px no-repeat}
+.cue-line{position:absolute;left:50%;height:20px;width:2px;top:-2px;background:#235ff4}
+.replay-dot{position:absolute;height:13px;width:13px;border-radius:50%;top:1px;transform:translateX(-50%);background:#235ff4;border:2px solid white;box-shadow:0 0 0 1px #235ff4}
+.replay-dot.actual{background:#8a5311;box-shadow:0 0 0 1px #8a5311}
+.guided-quiz .replay-row{grid-template-columns:80px minmax(0,1fr)}
+.guided-quiz small,.guided-replay small,.guided-note small{color:#455777;font-size:12px}
+.guided-card details{padding:0;box-shadow:none}

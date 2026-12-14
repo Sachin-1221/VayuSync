@@ -1,79 +1,77 @@
-# VayuSync Pro · Competition roadmap
+# VayuSync — staged development
 
-**14 December 2026.** [Official scoring](https://iqoobuilderscup.reskilll.com/) · [Terms and schedule](https://iqoobuilderscup.reskilll.com/terms/). Follow organizer updates and the submission portal. Plans are conditional on selection. No later-stage feature is implemented here.
+[Official schedule and scoring](https://iqoobuilderscup.reskilll.com/) · [Terms](https://iqoobuilderscup.reskilll.com/terms/) · [Evidence](EVIDENCE.md)
 
-Disclose the HTML/WebView demo started during Round 1 on 13 December. Preserve its history, disclose it, and separate it from any work permitted during a timed round. Only a visual cue and tap are timed. Native audio, hand tracking, model inference, performance profiling and clinical validation remain future work.
+14 December 2026. All future capabilities, sample sizes and targets below are proposals. No shortlist, interviews, hardware accuracy or clinical outcome is claimed. Work must be original and within the Cup window. Follow organizer directions for allowed starting material, recording and freeze. Each participant may be on only one eligible team.
 
-## Round 1 · HealthTech idea · 9–15 December 2026
+## Before shortlist · deadline 15 December, 23:59 IST
 
-**Objective.** By 23:59 IST on 15 December, prepare a testable idea and an offline demonstration of the interaction. A pharmacist is a prospective first adopter. No partnership is assumed.
+One user: pharmacist or respiratory educator teaching one learner. One loop: **learn → practise → explain → retry → remember later**.
 
-| Planning window | Proposed roles and sequence |
+Version 1.3 is the Round 1 offline screen concept. It measures touch relative to a visual cue. A guided session adds language choice, confidence before revealing feedback, an actual tap graphic against an aligned screen example, one correction, repeat, comparison, a fresh scripted teach-back question and a human-demonstration handoff. Guided sessions reset between learners and use memory only. Physical sensing, live AI and delayed recall are proposed.
+
+- Run [the walkthrough](DEMO.md) on the team's phone in airplane mode. Show missed-tap refusal and a current anonymous session. Review translations with fluent speakers and practice wording with an educator if available.
+- Offer the brief, voluntary [screen lesson check](PILOT.md#before-the-idea-deadline) to a reachable adult and pharmacist/educator. No consultation assumed.
+- Submit the [pitch](SUBMISSION.md), [PDF](downloads/VayuSync-Round1.pdf) and repo. No video bundled; record a genuine phone walkthrough separately if required. Verify actual portal requirements, eligibility and roster.
+
+## After shortlist · 16–20 December
+
+Two parallel work streams, assigned by the two team members at kickoff. Protect the existing working screen lesson.
+
+| Date | Device / sensing | Learning / evidence |
+| --- | --- | --- |
+| 16 Dec | CameraX preview, analysis and explicit permission; printed-marker calibration with a cardboard moving tab; covered-marker check. | Preserve anonymous shell. Review language and usability if educator/fluent speaker available. Define independent event interpretation rubric. |
+| 17 Dec | Detect rest-to-pressed transition with frame timestamps. Check common clock and independent video reference if available. Drop unreliable frames, close camera. | Connect structured results, replay and retry. Keep modes and self-report separate. Design independent educator observation. |
+| 18 Dec | Freeze geometry baseline; compare one small local vision model on fresh clips; probe trainer release audio separately. | Implement fresh recognition exercise and opt-in local recall if permitted. Begin voluntary usability pilot only when appropriate and ready. |
+| 19 Dec | Negative controls for noise, lighting, occlusion, motion, denied permission, interrupted sessions and stale callbacks. Check timing against reference. | Independent practice and genuinely elapsed recall where feasible. Verify anonymous reset and module/language/version takeaway. Ask prospective buyers. |
+| 20 Dec | Freeze reproducible installable phone build, verify airplane startup and sensor shutdown, show a live press and a refusal. | Required team video, exact scope, model/runtime, counts, failures, buyer hypothesis, attribution and submission. |
+
+### Technical priority and exit gates
+
+1. **Live phone proof:** calibration → physical press relative to cue → actual replay → repeat → covered-marker refusal. Use a nonmedical cardboard prop with high-contrast tab. No medication or breathing exercise. With uncertain cue/camera alignment use a coarse category within verified uncertainty, or unavailable. Never relabel this as inhaler coordination.
+2. **Learning proof:** a fresh, independent event-order question, paired same-mode attempts and separate confidence. An invalid attempt must remain visible. Have the educator independently record observed events before revealing device output. Display disagreements, without overwriting the phone's result.
+3. **Conditional acoustic lane:** use a legitimately supplied drug-free trainer, follow [BENCH](BENCH.md); release and breath onset are separate events. Estimate their gap only if independent synchronized references and held-out tests support both.
+4. **Conditional recall:** opt-in on personal device only, actual next-day recall first; later Day 7 and 30 only when elapsed. QR or printable takeaway could encode module, language and content version only. No person identifier or linkable tracking code. If another phone unavailable, show a fresh local exercise without claiming handoff.
+5. **Defer:** disease screening, dosing advice, device-specific instruction until professionally reviewed, unrestricted medical chatbot, remote sync, multi-device identity, complex scheduling. Prioritize live proof and learning evidence.
+
+### Native architecture
+
+Retain the stable WebView UI during the short build. Add a bounded Kotlin CameraX capture activity with explicit permission; use a calibrated region around the moving tab. Baseline is fixed geometry/color marker tracking (OpenCV or direct image analysis). Reject blur, occlusion, camera movement, calibration loss and frame gaps around the transition. Use a hysteresis state machine; one attempted transition per trial. Keep frames in memory, close each frame, release camera on exit, background or permission loss.
+
+Compare camera sensor timestamps with elapsed realtime only for the matching timestamp source. Verify cue/display and camera alignment against independent video or synchronized reference, characterize timing uncertainty and abstain near category boundaries. See [Android documentation](https://developer.android.com/reference/android/hardware/camera2/CaptureResult#SENSOR_TIMESTAMP). The screen game window has no clinical meaning.
+
+Return a bounded structured result containing source (screen / physical_prop / trainer_release / simulated / self_report / educator_confirmed), status (observed / missing / interrupted / ambiguous), attempt token and number, event type, time domain, reference uncertainty if measured and reason. Validate callback tokens and source before accepting; ignore duplicate/stale returns. No unrestricted WebView bridge, raw frames, person identifiers or location. Keep educator observation, confidence and measured event separate. For opt-in personal recall use Room and, if useful, WorkManager; anonymous mode uses memory only.
+
+### Real on-device AI
+
+Try **MediaPipe Hand Landmarker** to cross-check visible hand movement. Hand landmarks alone cannot establish release or airflow. If the tracker fails under lighting or clutter, compare a small **MobileNetV3-Small** rest/pressed/unknown crop classifier against the baseline on separate held-out clips, provided training examples are available. Keep one verified model with a meaningful role. If it brings no added value, document that outcome.
+
+Audio lane: a small **LiteRT CNN** using short log-mel windows and independent release/breath outputs that allow overlap; compare to the fixed DSP baseline. Split by whole recording session/device, never adjacent overlapping windows. Train only on approved non-identifying data. No medical grading. A local language model is optional solely for navigating reviewed lessons; it does not control scoring or medical instructions.
+
+Benchmark actual backend, latency, memory, battery and thermal behavior on the device. Claim acceleration only if verified.
+
+### Proposed engineering acceptance targets
+
+40 held-out prop attempts (target, no data): 18 clear early/near/late, 6 dim-light clear events, 6 no press/unrelated motion, 6 covered/invalid marks and 4 frame-gap/interruption. Vary person/setup across sessions. Freeze eligibility, reference labels, thresholds and split before evaluation. Count correct events, misses, false accepts, refusals, category disagreement and latency separately. Initial development gate: ≥20 of 24 clear events usable and consistent with independent timing reference; zero accepted events in the 6 covered and 6 no-press controls. Uncertain timing remains unavailable. If reference or sample size is missing, report limits. These are proposed engineering thresholds, not achieved scores or clinical performance.
+
+### Learning, retention and adoption
+
+See [PILOT.md](PILOT.md). Aim for up to 20 consenting adults only if feasible and permitted. Compare a reviewed animation with the same instruction plus interactive replay; independent unseen task, actual next-day recall and confidence/observation pairing. Report all started and missing follow-up, assistance and refusals. No fabricated data, clinical benefit or extrapolation from game speed.
+
+Begin with a clinic education lead or pharmacy training manager as prospective buyer. Essential learner access remains free. Institutions could pay for reviewed regional-language modules, staff training and rollout support. Ask about trainer access, counter time, procurement authority and criteria for a pilot. Estimate costs from actual quotes. ASHA supervisors and NGOs are secondary channels subject to their remit and approval. No pricing, adoption, endorsement or partnership is claimed.
+
+## Grand Finale if selected · 26–27 December · 30 hours
+
+| Hours | Deliverable |
 | --- | --- |
-| 9–13 Dec | Audio and signal processing would define separate release and breath hypotheses. Android UI and voice would sketch the learner’s retry. Vision, integration and testing would review evidence, competing products and technical limits. These are planning windows, not a log of completed work. |
-| 14 Dec | Audio would freeze the [bench protocol](BENCH.md). UI would review translated audio and short copy. Integration would check the Karnataka sample, Kata and published timing work against originals, verify link targets and test the offline comparison. |
-| 15 Dec | Audio would explain the uncertainty policy. UI would rehearse the pharmacist story. Integration would cross-check evidence, applicable rules, disclosures and final files with the team before the deadline. |
+| 0–3 | Verify permitted starting revision, device handling/NDA, anonymous mode, no accounts or personal data. Calibrate on iQOO 16. |
+| 3–9 | Reproduce physical cue and covered-marker tests, verify timing domain and actual model/runtime. Check airplane mode. |
+| 9–15 | Integrate replay, retry, fresh question and independent observations. Add genuinely supported audio and retention only if gates passed. |
+| 15–19 | Measure latency, memory, frame consistency, battery and thermals using authorized tools. Compare CPU and supported accelerators. Keep HackTracker active; teams cannot access live HackTracker data. |
+| 19–24 | Repeat negative controls, two-user reset, permission loss and accessibility checks. Report failed tests and actual model gains. |
+| 24–27 | Judge-selected press and obstruction, explain supported evidence and human handoff. Review adoption and viability evidence. Rehearse pitch. |
+| 27–30 | Reserve for announced freeze; stop edits at the actual freeze if earlier. Verify frozen build, attribution, confidential-device rules and approved handoff. |
 
-**Demo and deliverables.** Let a judge choose two taps, compare signed delays and open the simulated +720 ms and Retry cases. Prepare the [pitch and short copy](SUBMISSION.md), [one-page PDF](downloads/VayuSync-Round1.pdf), [45-second script](DEMO.md), anonymous demo and private test plan. No submission is implied.
+**Final pitch:** one learner story, one real physical action, one understandable replay, a judge-controlled refusal and independently tested learning. A fresh exercise demonstrates recall workflow; actual retention data requires elapsed follow-up. Show exact scope, failed checks, and buyer hypothesis.
 
-**Success criteria** for the four equally weighted areas in the brief (25 points each):
-
-- **Innovation.** Explain how to test the value of a no-login comparison in the learner’s language alongside existing coaching and timing work.
-- **Mobile relevance.** A judge can try the offline touch interaction on one screen within a minute.
-- **Feasibility.** Separate observable inputs, scripted examples, proposed experiments and independent references.
-- **Impact.** Ask whether a learner can explain what changed after the retry. Avoid claims about health outcomes.
-
-**Risks and fallback.** If sources remain unavailable, omit unsupported figures from spoken claims. If audio fails, show translated text. If timing is missed, show Retry. Never substitute a script for measurement.
-
-### Proposed experiment for the pitch
-
-We will test whether two attempts side by side help a learner describe what changed. Ask a pharmacist to observe a voluntary walkthrough using the screen demo. Ask the learner to identify which tap was closer and explain the difference between a tap and a simulation. Record only consented, anonymous aggregate observations. Confusion about what the phone measured is a reason to revise the demo. No interviews are claimed.
-
-## Round 2 · Mentored prototype if shortlisted · 16–20 December
-
-**Objective.** Determine whether the two events can be distinguished on an authorized development phone. Results are expected on 22 December according to the brief.
-
-| Date | Audio and signal processing | Android UI and voice | Vision, integration and testing |
-| --- | --- | --- | --- |
-| 16 Dec | Start the [private bench protocol](BENCH.md) with consent and a drug-free trainer. Check AudioRecord filtering, release-only WAVs and controls. | Build a native screen with explicit consent, start and stop. | Agree on mentor feedback, test conditions and a timestamp contract. |
-| 17 Dec | Evaluate the fixed DSP rule on controls. Collect separate labelled development sessions for the proposed classifier. | Show available, absent and ambiguous signal states. | Prototype CameraX and MediaPipe Hand Landmarker with movement-only controls. |
-| 18 Dec | Test breath onset against an independent airflow reference. If data permit, train and export the tiny audio model. | Add offline reviewed clips and a second attempt. | Check timestamp domains, offset and drift. Hand landmarks alone cannot establish release. |
-| 19 Dec | Run LiteRT offline on phone. Compare with the frozen baseline on unseen sessions including background noise. | Test the comparison with a prospective pharmacist if permission is obtained. Ask about effort and teach-back. | Integrate only reliable evidence. Test absent signals, occlusion, unrelated sounds, motion alone and permissions denied. |
-| 20 Dec | Report counts, uncertainty and failures. | Rehearse an honest phone walkthrough in the permitted format. | Recheck offline startup, release resources after each trial, review video, build and attribution. |
-
-**Demo and deliverables.** Prepare a runnable native experiment, aggregate test log, failure examples, adoption questions and a phone video clearly distinguishing captures from replays. Estimate the gap only when both signals and time alignment are adequate. Timing accuracy requires independent synchronized release and airflow references. Show the missing signal and a retry otherwise.
-
-**Success criteria.** Technical evidence includes denominators and negative controls. Phone readiness requires reliable offline restarts and sensor shutdown. Adoption review asks whether a pharmacist can guide a second attempt and a learner can explain the change. Record unanswered questions if no review occurs.
-
-**Risks and fallback.** Filtering, crosstalk or missing references may prevent timing. Demonstrate the independently supported components and withhold the interval. If the model cannot be evaluated, label the threshold detector as DSP and show its limits.
-
-### AI and evidence plan
-
-Test a small convolutional network in LiteRT on short log-mel audio windows. Use two independent outputs for release and breath so both may occur together. Keep whole recording sessions and speakers separate across development and evaluation. The first 20 bench trials check feasibility only. Never split adjacent windows from one take across train and test. Freeze thresholds before evaluation. Report event misses, false triggers, abstentions and onset errors against synchronized references. With no independent reference, withhold timing. CameraX and MediaPipe Hand Landmarker may flag inconsistent movement. Hand movement cannot establish release or airflow. Use reviewed phrases for feedback. A generative coach is outside the core plan.
-
-### Business and team video
-
-Test whether a pharmacy chain training lead would fund a per-outlet pilot. Interview a pharmacist about counter time, trainer availability and staff training. Ask the buyer about procurement and acceptable costs. Compare one attempt with two using time, completion, retries and learner explanation. Include trainer supply, staff time, translation review and support in cost estimates. No price, endorsements or commitments assumed. Seek appropriate clinical and regulatory review before any real-world use.
-
-Round 2 scoring covers technical merit and feasibility (35), innovation (20), business viability (20), phone readiness (15) and team video (10). Show one live capture, a negative control, the model actually executed, a retry, buyer hypothesis and limitations. Record only on authorized equipment. Document any actual credit usage.
-
-## Final if selected · Bengaluru · 26–27 December
-
-**Objective.** Within the permitted 30 hours, show a bounded, reproducible phone experiment on the loaned iQOO 16. Start only from material allowed by the organizers. The windows below are relative to the official start. Stop code changes at the announced freeze even if it comes earlier.
-
-| Hours | Proposed work and ownership |
-| --- | --- |
-| 0–3 | Integration verifies device handling rules, HackTracker and the permitted baseline. Audio calibrates the iQOO 16. UI opens anonymous mode and verifies no saved identity. |
-| 3–9 | Audio tests release and breath independently. Vision checks hand motion and camera timing. UI implements bounded capture and accessible feedback. |
-| 9–15 | All three integrate aligned events, confidence checks, local-language tips and a second attempt. Explain exactly which hand model and phone resources run. |
-| 15–19 | Integration profiles latency, memory, frame stability, battery and thermal behavior with authorized local tools while HackTracker remains enabled. Audio and UI check idle shutdown. |
-| 19–24 | Audio runs noise and failure controls. Vision tests occlusion, false motion and missing evidence. UI checks retries and offline recovery. |
-| 24–27 | Rehearse a judge-selected drug-free trainer trial and a negative control. UI leads the pitch. Audio explains evidence limits. Integration checks attribution and permitted artifacts. |
-| 27–30 | Reserve for the announced freeze, verification, handoff and pitch. Preserve the frozen revision and tracking record. No edits after freeze. |
-
-**Demo and deliverables.** Present an allowed frozen build, confidential profiling summary, reproducible judge-controlled trial, honest failure path and pharmacist adoption hypothesis. Explain why local processing matters and which AI functions actually ran. Do not claim acceleration without measurement. Describe training time, language review and support costs as viability questions.
-
-**Success criteria and fallback.** A judge can distinguish observed evidence, uncertainty and simulations. If only one signal works, demonstrate that signal alone. If camera or AI support fails, disable unsupported checks and disclose the reduced scope. Keep HackTracker active as required. Never expose confidential device information, recordings, internal logs or identifiers in public commits or video. Follow organizer instructions for device return and approved cleanup.
-
-
-**Final presentation.** Working iQOO 16 build (30), AI and phone use (20), HackTracker performance and integrity (10), innovation and track fit (15), viability (15), pitch (10). Identify the actual model, runtime, measured latency and failure behavior. Demonstrate a judge-controlled change. Explain which signals were observed. Request only necessary permissions with consent for later sensor builds. Keep personal data off the loaned device and follow organizer restrictions. Do not assume access to HackTracker readings.
+Official final rubric: working solution 30, AI and phone 20, HackTracker performance/integrity 10, innovation/track fit 15, viability 15, pitch 10. Round 2: technical merit/feasibility 35, innovation 20, business viability 20, phone readiness 15, team video 10. Proof targets are engineering goals, not predicted scores. [Rules](https://iqoobuilderscup.reskilll.com/terms/).

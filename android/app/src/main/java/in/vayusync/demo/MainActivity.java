@@ -20,7 +20,8 @@ public final class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        competition = getIntent().getBooleanExtra("competition", false);
+        // The dedicated Judge package can never launch personal mode.
+        competition = getPackageName().endsWith(".judge") || getIntent().getBooleanExtra("competition", false);
         web = new WebView(this);
         web.getSettings().setAllowContentAccess(false);
         web.getSettings().setAllowFileAccess(false);
@@ -30,7 +31,7 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
-                if (url.equals("vayusync://print") && request.isForMainFrame()) {
+                if (url.equals("vayusync://print") && request.isForMainFrame() && !competition) {
                     PrintManager pm = (PrintManager)getSystemService(PRINT_SERVICE);
                     String name = "VayuSync report";
                     pm.print(name, web.createPrintDocumentAdapter(name), new PrintAttributes.Builder().build());

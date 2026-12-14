@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:allowBackup="false" android:label="VayuSync R1" android:icon="@drawable/logo"
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <application android:allowBackup="false" android:label="${appLabel}" android:icon="@drawable/logo"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity android:name="in.vayusync.demo.MainActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">

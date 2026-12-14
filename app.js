@@ -32,35 +32,103 @@ const stored=read('sessions',[]);
 let sessions=Array.isArray(stored)?stored.filter(s=>s && Object.prototype.hasOwnProperty.call(scenarios,s.kind) &&
   Number.isFinite(s.at) && (s.delay===null || Number.isFinite(s.delay))):[];
 let language=read('lang',0), current, frame, toast, player, playing=false;
-// Guided visits are temporary, self-contained screen practice. Never use personal history.
+// Guided visits are memory-only, with no personal profile or history.
 let guided=null;
-const guideWords=[
- {intro:'Choose the learner’s language, then practise two screen taps.',ready:'Tap when the circle turns blue.',wait:'Wait',go:'Tap now',recorded:'Tap recorded',early:'Your tap came before the cue. Wait until the circle turns blue.',late:'Your tap came after the cue. Tap as soon as the circle turns blue.',near:'Your tap was inside the game window. Try again and compare.',miss:'No usable tap was recorded. Ask the educator to show the task again.',second:'Try again',finish:'Compare attempts',human:'Ask for a demonstration',exit:'End session',setup:'Start first attempt',restart:'New guided session',help:'Ask the educator to demonstrate the screen task. Repeat only when you are ready.'},
- {intro:'सीखने वाले की भाषा चुनें, फिर स्क्रीन पर दो बार अभ्यास करें।',ready:'गोला नीला होने पर टैप करें।',wait:'रुकें',go:'अभी टैप करें',recorded:'टैप दर्ज हुआ',early:'आपने संकेत से पहले टैप किया। गोला नीला होने तक रुकें।',late:'आपने संकेत के बाद टैप किया। गोला नीला होते ही टैप करें।',near:'आपका टैप खेल की तय समय-सीमा में था। फिर कोशिश करें और तुलना करें।',miss:'कोई उपयोगी टैप दर्ज नहीं हुआ। शिक्षक से दोबारा दिखाने को कहें।',second:'फिर कोशिश करें',finish:'दोनों प्रयास देखें',human:'दिखाकर समझाने को कहें',exit:'सत्र समाप्त करें',setup:'पहला प्रयास शुरू करें',restart:'नया सत्र',help:'शिक्षक से स्क्रीन का अभ्यास दिखाने को कहें। तैयार होने पर फिर कोशिश करें।'},
- {intro:'ಕಲಿಯುವವರ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ, ನಂತರ ಪರದೆಯ ಮೇಲೆ ಎರಡು ಬಾರಿ ಅಭ್ಯಾಸ ಮಾಡಿ.',ready:'ವೃತ್ತ ನೀಲಿ ಬಣ್ಣಕ್ಕೆ ಬದಲಾದಾಗ ಟ್ಯಾಪ್ ಮಾಡಿ.',wait:'ಕಾಯಿರಿ',go:'ಈಗ ಟ್ಯಾಪ್ ಮಾಡಿ',recorded:'ಟ್ಯಾಪ್ ದಾಖಲಾಗಿದೆ',early:'ಸೂಚನೆ ಬರುವ ಮೊದಲು ಟ್ಯಾಪ್ ಮಾಡಿದ್ದೀರಿ. ವೃತ್ತ ನೀಲಿ ಬಣ್ಣಕ್ಕೆ ಬದಲಾಗುವವರೆಗೆ ಕಾಯಿರಿ.',late:'ಸೂಚನೆಯ ನಂತರ ಟ್ಯಾಪ್ ಮಾಡಿದ್ದೀರಿ. ವೃತ್ತ ನೀಲಿ ಬಣ್ಣಕ್ಕೆ ಬದಲಾದ ತಕ್ಷಣ ಟ್ಯಾಪ್ ಮಾಡಿ.',near:'ನಿಮ್ಮ ಟ್ಯಾಪ್ ಆಟದ ಸಮಯದ ಮಿತಿಯೊಳಗಿತ್ತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಮತ್ತು ಹೋಲಿಸಿ.',miss:'ಬಳಸಬಹುದಾದ ಟ್ಯಾಪ್ ದಾಖಲಾಗಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ತೋರಿಸಲು ತರಬೇತುದಾರರನ್ನು ಕೇಳಿ.',second:'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',finish:'ಎರಡು ಪ್ರಯತ್ನಗಳನ್ನು ಹೋಲಿಸಿ',human:'ತೋರಿಸಿ ವಿವರಿಸಲು ಕೇಳಿ',exit:'ಅವಧಿಯನ್ನು ಮುಗಿಸಿ',setup:'ಮೊದಲ ಪ್ರಯತ್ನ ಪ್ರಾರಂಭಿಸಿ',restart:'ಹೊಸ ಅಭ್ಯಾಸ',help:'ಪರದೆಯ ಅಭ್ಯಾಸವನ್ನು ತೋರಿಸಲು ತರಬೇತುದಾರರನ್ನು ಕೇಳಿ. ಸಿದ್ಧವಾದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'}
-];
 const guidedLang=()=>guided?guided.lang:0;
-const guidedWord=key=>guideWords[guidedLang()][key];
-const guidedText=key=>'<span lang="'+['en','hi','kn'][guidedLang()]+'">'+guidedWord(key)+'</span>';
-const guidedLabel=d=>d===null?'miss':d< -150?'early':d>400?'late':'near';
-// Confidence is a separate self-report. A fresh quiz is about the screen cue only.
-const newGuided=(lang=0)=>({lang,attempts:[],confidence:[],pending:null,help:false,quiz:Math.random()<.5?'early':'late',answer:null});
-const studyWords=[
- ['How sure are you that your tap was near the cue?','Not sure','Somewhat sure','Very sure','Skip','Which event happened first?','Cue','Tap','Correct.','Look again.','One point in this practice example is the cue and one is the tap. Which is earlier?'],
- ['आपको कितना भरोसा है कि आपने संकेत के पास टैप किया?','पक्का नहीं','कुछ भरोसा है','पूरा भरोसा है','छोड़ें','कौन पहले हुआ?','संकेत','टैप','सही।','फिर देखें।','इस उदाहरण में एक बिंदु संकेत है और दूसरा टैप। कौन पहले है?'],
- ['ಸೂಚನೆಯ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿರುವ ಬಗ್ಗೆ ನಿಮಗೆ ಎಷ್ಟು ಖಚಿತತೆ ಇದೆ?','ಖಚಿತವಿಲ್ಲ','ಸ್ವಲ್ಪ ಖಚಿತ','ಬಹಳ ಖಚಿತ','ಬಿಟ್ಟುಬಿಡಿ','ಯಾವ ಘಟನೆ ಮೊದಲು ನಡೆಯಿತು?','ಸೂಚನೆ','ಟ್ಯಾಪ್','ಸರಿ.','ಮತ್ತೊಮ್ಮೆ ನೋಡಿ.','ಈ ಉದಾಹರಣೆಯಲ್ಲಿ ಒಂದು ಬಿಂದು ಸೂಚನೆ ಮತ್ತು ಇನ್ನೊಂದು ಟ್ಯಾಪ್. ಯಾವುದು ಮೊದಲು?']
-];
-function studyWord(i){return '<span lang="'+['en','hi','kn'][guidedLang()]+'">'+studyWords[guidedLang()][i]+'</span>'}
-function guidedReplay(d){
-  if(d===null)return '';
-  const scale=Math.max(500,Math.abs(d)),left=Math.max(5,Math.min(95,50+45*d/scale));
-  const line=(label,pos,text,kind)=>'<div class="replay-row"><small>'+label+'</small><div class="replay-track"><span class="cue-line"></span><span class="replay-dot '+kind+'" style="left:'+pos+'%"></span></div><b>'+text+'</b></div>';
-  return '<section class="guided-replay"><h2>Replay your tap</h2><p class="hint">Earlier ← time → Later. The blue line is the screen cue.</p>'+line('Your tap',left,timingText({delay:d}),'actual')+line('Aligned example',50,'0 ms','ideal')+'<small>Illustration of game alignment only. No camera footage or clinical target.</small></section>';
+const gl=(key,vars)=>lword(guidedLang(),key,vars);
+const gt=(key,vars)=>'<span lang="'+['en','hi','kn'][guidedLang()]+'">'+gl(key,vars)+'</span>';
+function updateChrome(inGuide){
+  const locale=inGuide?guidedLang():0;
+  document.documentElement.lang=['en','hi','kn'][locale];
+  document.querySelectorAll('nav a').forEach(a=>{
+    const key=a.hash.slice(1);
+    const item=titles[key];
+    a.innerHTML=icon(item[0],18)+lword(locale,key);
+  });
+  $('.brand').setAttribute('aria-label','VayuSync · '+lword(locale,'overview'));
+  $('nav').setAttribute('aria-label',lword(locale,'overview'));
+  const foot=document.querySelectorAll('footer span[data-icon]');
+  if(foot.length===2){
+    foot[0].innerHTML=icon('shield-check',16)+(inGuide?gl('offline'):'Offline · Data stays on this device');
+    foot[1].innerHTML=icon('info',16)+(inGuide?gl('footer'):'Screen timing only · No breath detection');
+  }
+  if(anonymousMode)$('.pill').textContent=lword(locale,'anonymous');
+}
+function guideAction(action,key,cls='outline',vars){return button(action,gt(key,vars),cls)}
+function guideSelect(id,label,choices,selected){
+  return '<label class="guided-language">'+gt(label)+'<select id="'+id+'" aria-label="'+gl(label)+'">'+choices.map(([v,k])=>'<option value="'+v+'" '+(String(v)===String(selected)?'selected':'')+'>'+gl(k)+'</option>').join('')+'</select></label>';
+}
+function languageSelect(g){
+  return '<label class="guided-language">'+gt('learner')+'<select id="guidedLang" aria-label="'+gl('learner')+'">'+['English','हिन्दी','ಕನ್ನಡ'].map((v,i)=>'<option value="'+i+'" '+(g.lang===i?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+}
+function observationLabel(value){
+  return value===undefined?'—':typeof value==='number'?timingText({delay:value}):gl(guideStatus(value));
+}
+function guideFeedback(value){
+  return gl(guideStatus(value)==='done'?'correctSlow':guideStatus(value)==='miss'?'correctMissing':guideStatus(value)==='early'?'correctEarly':guideStatus(value)==='late'?'correctLate':'correctNear');
+}
+function guideReplay(g){
+  if(g.mode!=='timed'||!g.attempts.some(v=>typeof v==='number'))return '';
+  const numbers=g.attempts.filter(v=>typeof v==='number'),scale=Math.max(500,...numbers.map(Math.abs));
+  const markers=g.attempts.map((v,i)=>typeof v==='number'?'<span class="ghost-marker marker-'+i+'" style="left:'+(50+45*v/scale)+'%" title="'+gl(i?'secondTap':'firstTap')+' '+observationLabel(v)+'">'+(i+1)+'</span>':'').join('');
+  return '<section class="guided-replay"><h2>'+gt('replay')+'</h2><p class="hint">'+gt('replayHint')+'</p><div class="ghost-track" aria-hidden="true"><span class="cue-line"></span>'+markers+'</div><div class="ghost-legend">'+g.attempts.map((v,i)=>'<div><span class="legend-number marker-'+i+'">'+(i+1)+'</span> '+gt(i?'secondTap':'firstTap')+' <b>'+observationLabel(v)+'</b></div>').join('')+'<div><span class="cue-swatch"></span>'+gt('aligned')+' <b>0 ms</b></div></div><small>'+gt('replayLimit')+'</small></section>';
 }
 function guidedQuiz(g){
-  const keys=['cue','tap'],ans=g.quiz==='early'?'tap':'cue';
-  return '<section class="guided-quiz"><h2>Teach it back</h2><p>'+studyWord(10)+'</p><div class="replay-row"><small>'+studyWord(6)+'</small><div class="replay-track"><span class="cue-line"></span><span class="replay-dot ideal" style="left:50%"></span></div></div><div class="replay-row"><small>'+studyWord(7)+'</small><div class="replay-track"><span class="cue-line"></span><span class="replay-dot actual" style="left:'+(g.quiz==='early'?23:77)+'%"></span></div></div><b>'+studyWord(5)+'</b>'+
-  (g.answer===null?'<div class="guided-answers">'+keys.map((k,i)=>button('guided-answer:'+k,studyWord(6+i),'outline')).join('')+'</div>':'<p role="status">'+studyWord(g.answer===ans?8:9)+' '+(ans==='tap'?'Tap came before the cue (early).':'Cue came before the tap (late).')+'</p>')+'<small>Independent scripted screen question. No inference about inhaler technique.</small></section>';
+  if(g.questions.length===0)g.questions.push(Object.assign({},freshQuestion(),{supported:g.confidence.some(c=>c===1||c===2),answer:null,correctAnswer:null}));
+  const q=g.questions[g.questions.length-1],keys=['cue','tap','together','unknown'],cuePos=q.cuePos===undefined?50:q.cuePos;
+  const row=(name,pos)=>'<div class="replay-row"><small>'+gt(name)+'</small><div class="replay-track" aria-hidden="true">'+(pos===null?'':'<span class="replay-dot '+(name==='cue'?'ideal':'actual')+'" style="left:'+pos+'%"></span>')+'</div><small class="screen-reader-only">'+(pos===null?gt('unknown'):gt('position',{value:pos}))+'</small>'+(pos===null?'<small aria-hidden="true">'+gt('unknown')+'</small>':'')+'</div>';
+  const answered=q.answer!==null;
+  const virtual=answered?'<div class="virtual-repeat"><p>'+gt(q.correctAnswer?'virtualCorrect':'virtualRetry')+'</p>'+(q.correctAnswer&&q.kind!=='missing'?'<b>'+gt('virtualRepeat')+'</b><div class="replay-track corrected-track" aria-hidden="true"><span class="cue-line"></span><span class="replay-dot actual corrected-dot"></span></div><small>'+gt('aligned')+'</small>':q.correctAnswer?'<p>'+gt('virtualMissing')+'</p>':'')+'</div>':'';
+  return '<section class="guided-quiz"><div class="eyebrow">'+gt(g.questions.length===1?'q1':'q2')+' · '+gt('synthetic')+'</div><h2>'+gt('teachTitle')+'</h2><p>'+gt(q.kind==='early'?'virtualEarly':q.kind==='late'?'virtualLate':q.kind==='equal'?'virtualEqual':'virtualUnknown')+'</p><p class="hint">'+gt(q.supported?'supported':'independent')+'</p>'+row('cue',cuePos)+row('tap',q.pos)+'<b>'+gt(q.kind==='missing'?(cuePos===null?'qUnknownCue':'qUnknown'):q.kind==='equal'?'qEqual':'qWhich')+'</b>'+
+  (!answered?'<div class="guided-answers">'+keys.map(k=>guideAction('guided-answer:'+k,k)).join('')+'</div>':'<p class="guided-note" role="status">'+gt(q.correctAnswer?'yes':'no')+' '+gt(q.why)+'</p>'+virtual+(g.questions.length<2?guideAction('guided-next','next','primary'):''))+'<small>'+gt('qLimit')+'</small></section>';
+}
+function whatIfView(g){
+ if(g.mode!=='timed'||!g.attempts.some(v=>typeof v==='number'))return '';
+ const observed=g.attempts.filter(v=>typeof v==='number').slice(-1)[0];
+ if(g.whatIf===null)g.whatIf=observed;
+ const scale=Math.max(500,Math.abs(observed),Math.abs(g.whatIf)),pos=v=>50+45*v/scale;
+ const other=observed>=0?-240:240;
+ return '<section class="what-if"><div class="eyebrow">'+gt('synthetic')+'</div><h2>'+gt('whatIf')+'</h2><p>'+gt('whatIfText')+'</p><div class="replay-row"><small>'+gt('actual')+'</small><div class="replay-track" aria-hidden="true"><span class="cue-line"></span><span class="replay-dot actual" style="left:'+pos(observed)+'%"></span></div><b>'+observationLabel(observed)+'</b></div><div class="replay-row"><small>'+gt('hypothetical')+'</small><div class="replay-track" aria-hidden="true"><span class="cue-line"></span><span id="hypotheticalDot" class="replay-dot ideal" style="left:'+pos(g.whatIf)+'%"></span></div><b id="hypotheticalValue">'+observationLabel(g.whatIf)+'</b></div><label class="range-label">'+gt('hypothetical')+'<input type="range" id="whatIfRange" min="'+(-scale)+'" max="'+scale+'" step="1" value="'+g.whatIf+'" aria-label="'+gl('hypothetical')+'"></label>'+guideAction('guided-align','moveToCue')+
+ '<p><b>'+gt('simCompare')+'</b></p><div class="guided-answers sim-choices"><button class="outline" data-action="guided-sim:A">'+gt('optionA')+' <b id="simA">'+observationLabel(g.whatIf)+'</b></button><button class="outline" data-action="guided-sim:B">'+gt('optionB')+' <b>'+observationLabel(other)+'</b></button>'+guideAction('guided-sim:tie','tie')+'</div><p id="simFeedback" role="status">'+(g.whatIfAnswer===null?'':gl(g.whatIfAnswer===(Math.abs(g.whatIf)===240?'tie':Math.abs(g.whatIf)<240?'A':'B')?'simCorrect':'simReview'))+'</p><small>'+gt('simulatedOnly')+'</small></section>';
+}
+function updateWhatIf(v){
+ const range=$('#whatIfRange');
+ if(!guided||!range)return;
+ const scale=Number(range.max);
+ guided.whatIf=Math.max(-scale,Math.min(scale,Number(v)));
+ guided.whatIfAnswer=null;range.value=String(guided.whatIf);
+ $('#hypotheticalDot').style.left=(50+45*guided.whatIf/scale)+'%';
+ $('#hypotheticalValue').textContent=observationLabel(guided.whatIf);
+ $('#simA').textContent=observationLabel(guided.whatIf);$('#simFeedback').textContent='';
+}
+function guideSummary(g){
+  const r=summaryOf(g);
+  return '<section class="guided-summary"><h2>'+gt('passport')+'</h2><dl><div><dt>'+gt('understanding')+'</dt><dd>'+gt(r.answered?'correctCount':'pendingQuiz',{n:r.correct,total:r.answered})+'</dd></div><div><dt>'+gt('practice')+'</dt><dd>'+gt('practiceCount',{n:r.usable})+'</dd></div><div><dt>'+gt('self')+'</dt><dd>'+gt('selfCount',{n:r.reported})+'</dd></div><div><dt>'+gt('recall')+'</dt><dd>'+gt('recallPending')+'</dd></div><div><dt>'+gt('eduReview')+'</dt><dd>'+gt(g.help?'requested':'notRecorded')+'</dd></div></dl><div class="guided-note"><b>'+gt('recommend')+'</b><p>'+gt(r.recommended)+'</p></div></section>';
+}
+let cueContext=null;
+function enableCueSound(){
+ if(!guided||!guided.sound)return;
+ try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;if(!cueContext)cueContext=new AudioContext();if(cueContext.state==='suspended')cueContext.resume().catch(()=>{})}catch(error){}
+}
+function soundCue(stage){
+ if(!guided||!guided.sound||!cueContext||cueContext.state!=='running')return;
+ try{const tones=stage==='prepare'?[380,380]:stage==='cue'?[750]:[540,750,900];
+ tones.forEach((hz,i)=>{const o=cueContext.createOscillator(),gain=cueContext.createGain(),start=cueContext.currentTime+i*.12;o.frequency.value=hz;gain.gain.setValueAtTime(.08,start);gain.gain.exponentialRampToValueAtTime(.001,start+.08);o.connect(gain);gain.connect(cueContext.destination);o.start(start);o.stop(start+.09)})
+ }catch(error){}
+}
+function readLocal(){
+ try{
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){notify(gl('voiceUnavailable'));return}
+  const locale=['en','hi','kn'][guidedLang()];
+  const voices=window.speechSynthesis.getVoices().filter(v=>v.localService===true&&v.lang.toLowerCase().split(/[-_]/)[0]===locale);
+  if(!voices.length){notify(gl('voiceUnavailable'));return}
+  const phrase=new SpeechSynthesisUtterance(main.innerText.slice(0,1800));phrase.voice=voices[0];phrase.lang=voices[0].lang;window.speechSynthesis.cancel();window.speechSynthesis.speak(phrase);
+ }catch(error){notify(gl('voiceUnavailable'))}
+}
+function cueVibration(stage){
+ soundCue(stage);
+ if(!guided||!guided.haptic||typeof navigator.vibrate!=='function')return;
+ try{navigator.vibrate(stage==='prepare'?[30,70,30]:stage==='complete'?[30,50,30,50,30]:110)}catch(error){/* Visible cue remains available. */}
 }
 if(![0,1,2].includes(language))language=0;
 const time=d=>new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
@@ -160,46 +228,53 @@ function coach(s){
   </section>`;
 }
 function guidedView(){
-  if(!guided)guided=newGuided();
-  const g=guided, a=g.attempts, last=a[a.length-1];
-  const tag='<span class="session-tag">'+icon('shield-check',16)+' Guided screen practice · memory only</span>';
-  const select='<label class="guided-language">Learner language <select id="guidedLang" aria-label="Learner language">'+['English','हिन्दी','ಕನ್ನಡ'].map((n,i)=>'<option value="'+i+'" '+(g.lang===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
-  const exit=button('guided-exit',guidedText('exit'),'outline');
-  const restart=button('guided-new',guidedText('restart'),'outline');
-  const progress='<div class="guided-progress" aria-label="Guided session progress">'+['1 · Prepare','2 · First tap','3 · Repeat','4 · Review'].map((v,i)=>'<span class="'+(i===(g.help||a.length===2?3:a.length===1?2:0)?'active':'')+'">'+v+'</span>').join('')+'</div>';
-  const meta='<p class="hint">Screen timing only. No inhaler, breathing exercise, clinical grade or sensor capture. No results are saved.</p>';
-  if(g.pending)return '<div class="narrow guided">'+tag+progress+'<section class="card guided-card"><h1>Before the result</h1><p>'+studyWord(0)+'</p>'+select+'<div class="guided-confidence">'+[1,2,3,4].map((i)=>button('guided-confidence:'+i,studyWord(i),i===4?'outline':'primary')).join('')+'</div><small>Your confidence is a self-report. It does not change the measured result.</small>'+exit+'</section>'+meta+'</div>';
-  if(!a.length&&!g.help)return '<div class="narrow guided">'+tag+progress+'<section class="card guided-card"><h1>Educator-led practice</h1><p>'+guidedText('intro')+'</p>'+select+'<p>One learner, two taps, one explanation. The educator stays with the learner.</p>'+button('guided-start',guidedText('setup'),'primary')+exit+'</section>'+meta+'</div>';
-  const result=d=>d===null?'Retry':timingText({delay:d});
-  const pair='<div class="pairs">'+[0,1].map(i=>'<div><small>'+(i===0?'First tap':'Second tap')+'</small><strong>'+(a.length>i?result(a[i]):'—')+'</strong><small>'+(a.length>i?tapLabel(a[i]):'Waiting')+'</small></div>').join('')+'</div>';
-  const both=a.length===2&&a.every(v=>v!==null);
-  const delta=both?Math.abs(a[0])-Math.abs(a[1]):null;
-  const change=both?(delta===0?'Both taps were equally far from the cue.':Math.abs(delta)+' ms '+(delta>0?'closer to':'farther from')+' the screen cue.'):a.length===2?'Comparison unavailable. At least one attempt had no usable tap.':'Compare after the second attempt.';
-  const confidence=g.confidence[a.length-1];
-  const confidenceNote=confidence===3&&last!==null&&last!==undefined&&guidedLabel(last)!=='near'?'Your confidence and the screen result differ. Ask the learner to describe what happened.':confidence&&confidence!==4&&last!==null&&last!==undefined?'Confidence was recorded separately from the tap.': '';
-  const review=g.help?'Show the learner':a.length===2?(both?'Practice complete':'Retry needed'):'One correction';
-  const spoken=last===undefined?'miss':guidedLabel(last);
-  const correction=g.help?guidedText('help'):a.includes(null)?guidedText('miss'):guidedText(spoken);
-  return '<div class="narrow guided">'+tag+progress+'<section class="card guided-card" aria-live="polite"><h1>'+review+'</h1>'+pair+'<p>'+change+'</p>'+select+'<div class="guided-note"><b>'+ (g.help?'Human demonstration requested': 'What the screen observed')+'</b><p>'+correction+'</p>'+(confidenceNote&&!g.help?'<small>'+confidenceNote+'</small>':'')+'</div>'+
-   
-   (g.help||a.length===2?restart:button('guided-start',guidedText('second'),'primary'))+
-   (!g.help?button('guided-help',guidedText('human'),'outline'):'')+exit+(a.length&&!g.help?button('guided-listen',icon('play',18)+' Replay example audio','outline')+'<p class="hint">Prerecorded example; the correction text above responds to the screen tap.</p>':'')+(a.length&&!g.help&&last!==null?'<details open><summary>See your tap beside an aligned example</summary>'+guidedReplay(last)+'</details>':'')+
-   (a.length===2&&!g.help?guidedQuiz(g):'')+'</section>'+meta+'</div>';
+ if(!guided)guided=newGuided();
+ const g=guided,a=g.attempts,last=a[a.length-1],tag='<span class="session-tag">'+icon('shield-check',16)+gt('private')+'</span>';
+ const select=languageSelect(g),exit=guideAction('guided-exit','exit');
+ const progress='<div class="guided-progress">'+['prepare','first','repeat','review'].map((k,i)=>'<span class="'+(i===(g.help||a.length===2?3:g.pending?a.length+1:a.length===1?2:0)?'active':'')+'">'+gt(k)+'</span>').join('')+'</div>';
+ const meta='<p class="hint">'+gt('boundary')+'</p>';
+ const wrap=content=>'<div class="narrow guided">'+tag+progress+'<section class="card guided-card">'+content+guideAction('guided-read','readAloud')+'<small>'+gt('voiceNote')+'</small></section>'+meta+'</div>';
+ if(g.pending)return wrap('<h1>'+gt('before')+'</h1><p>'+gt(g.mode==='timed'?'sure':'sureSlow')+'</p>'+select+'<div class="guided-confidence">'+['low','some','high','skip'].map((k,i)=>guideAction('guided-confidence:'+(i+1),k,i===3?'outline':'primary')).join('')+'</div><small>'+gt('confSeparate')+'</small>'+exit);
+ if(!a.length&&!g.help){
+    const mode=guideSelect('guidedMode','mode',[['timed','timed'],['untimed','untimed']],g.mode);
+    const role=guideSelect('guidedRole','supporter',[['educator','educator'],['family','family']],g.role);
+    const haptic='<label class="guided-check"><input type="checkbox" id="guidedHaptic" '+(g.haptic?'checked':'')+'>'+gt('vibrate')+'</label><label class="guided-check"><input type="checkbox" id="guidedSound" '+(g.sound?'checked':'')+'>'+gt('sound')+'</label>';
+    return wrap('<h1>'+gt('title')+'</h1><p>'+gt('intro')+'</p>'+select+mode+'<p class="hint">'+gt(g.mode==='timed'?'timedHelp':'untimedHelp')+'</p>'+
+      guideAction('guided-start','start','primary')+
+      '<div class="lesson-settings">'+role+(g.role==='family'?'<p class="hint">'+gt('caregiverHint')+'</p>':'')+haptic+'<small>'+gt('cueFallback')+'</small>'+
+      (g.familiar!==undefined?'<div class="guided-note"><b>'+gt('familiarTitle')+'</b><p>'+gt('familiarResult',{value:observationLabel(g.familiar)})+'</p></div>':'')+
+      guideAction('guided-familiar','familiar')+'</div>'+exit);
+ }
+ const both=a.length===2&&a.every(v=>typeof v==='number'),delta=both?Math.abs(a[0])-Math.abs(a[1]):null;
+ const change=both?gt(delta===0?'equal':delta>0?'closer':'farther',{value:Math.abs(delta)}):a.length===2&&a.includes(null)?gt('cannotCompare'):g.mode==='untimed'?gt('untimedPair'):gt('compareLater');
+ const pair='<div class="pairs">'+[0,1].map(i=>'<div><small>'+gt(i?'secondTap':'firstTap')+'</small><strong>'+observationLabel(a[i])+'</strong><small>'+gt(guideStatus(a[i]))+'</small></div>').join('')+'</div>';
+ const confidence=g.confidence[a.length-1],note=confidence===3&&typeof last==='number'&&guideStatus(last)!=='near'?'mismatch':confidence&&confidence!==4?'confSeparate':null;
+ const review=g.help?'helpTitle':a.length===2?(a.includes(null)?'retry':'practiceDone'):'correction';
+ const correction=g.help?gl('helpText'):a.includes(null)?gl('correctMissing'):guideFeedback(last);
+ const result='<h1>'+gt(review)+'</h1>'+pair+'<p>'+change+'</p>'+select+'<div class="guided-note" aria-live="polite"><b>'+gt(g.help?'help':a.includes(null)?'unavailable':g.mode==='untimed'?'done':'measured')+'</b><p lang="'+['en','hi','kn'][g.lang]+'">'+correction+'</p>'+(note&&!g.help?'<small>'+gt(note)+'</small>':'')+'</div>';
+ const replay=!g.help?guideReplay(g):'';
+ const quiz=a.length===2&&!g.help?guidedQuiz(g):'',sim=!g.help?whatIfView(g):'';
+ const summary=a.length===2||g.help?guideSummary(g)+(!anonymousMode?guideAction('print','printSummary'):''):'';
+ const actions=(g.help||a.length===2?guideAction('guided-new','new','primary'):guideAction('guided-start','second','primary'))+
+   (!g.help?guideAction('guided-help','help'):'')+(g.mode==='timed'?guideAction('guided-untimed','untimedNew'):'')+exit;
+ const audio=a.length&&!g.help&&g.mode==='timed'?guideAction('guided-listen','audio')+'<small>'+gt('audioHint')+'</small>':'';
+ return wrap(result+(!g.help&&a.length===1?guideAction('guided-start','second','primary'):!g.help&&a.length===2?guideAction('guided-scroll-quiz','quiz','primary'):'')+replay+(sim?'<details class="whatif-details"><summary>'+gt('whatIf')+'</summary>'+sim+'</details>':'')+quiz+summary+(g.help||a.length===2?actions:actions.replace(guideAction('guided-start','second','primary'),''))+audio);
 }
 function showGuided(){
   current=null;cancelAnimationFrame(frame);stopAudio();
   document.body.dataset.guided='true';
+  if(!guided)guided=newGuided();updateChrome(true);
   main.innerHTML=guidedView();window.scrollTo(0,0);main.focus({preventScroll:true});
 }
 function home(){
   return `<div class="dashboard">
-    <section class="hero">
-      <div class="eyebrow">${icon('hand',18)} Screen challenge</div>
-      <h1>Did the press and<br><em>the breath line up?</em></h1>
-      <p>Try the timing idea. Tap when the cue turns blue. Only screen timing is measured.</p>
-      ${button('begin',icon('play',18)+'Start tap challenge','primary')}
+    <section class="hero learning-hero">
+      <div class="eyebrow">${icon('shield-check',18)} Offline learning companion</div>
+      <h1>Learn it.<br>Practise it.<br><em>Remember it.</em></h1>
+      <p>Two attempts. A real observation, self-reported confidence, replay and a new understanding question. Choose timed or untimed practice.</p>
+      ${button('guided-open',icon('play',18)+'Start guided session','primary')}
     </section>
-    <section class="card guided-entry"><div class="eyebrow">${icon('shield-check',18)} Educator mode</div><h2>One learner. Two attempts.</h2><p>Guide a private practice session with local-language text, example audio and a clear next step.</p>${button('guided-open','Start guided session '+icon('arrow-right',18),'primary')}</section>
+    <section class="card guided-entry"><div class="eyebrow">${icon('hand',18)} Screen task only</div><h2>Try a single tap</h2><p>Timed demo for exploring the cue. Your response speed is not an assessment of inhaler technique or understanding.</p>${button('begin','Start tap challenge '+icon('arrow-right',18),'outline')}</section>
     ${comparison(taps())}
     <section class="card preview">
       <h2><span class="sq">${icon('chart-spline')}</span>Simulated example</h2>
@@ -241,7 +316,7 @@ function guide(){
 function report(s){
   const real=isTap(s);
   const head=`<div class="row reporthead"><div><h1>${real?'Screen tap':'Simulated example'}</h1><p>${real?stamp(s.at):scenarios[s.kind][0]+' · Scripted data'}</p></div>
-    ${button('print',icon('printer',18)+' Print / PDF','select')}</div>`;
+    ${anonymousMode&&location.pathname.startsWith('/android_asset/')?'':button('print',icon('printer',18)+' Print / PDF','select')}</div>`;
   if(real)return `<div class="narrow report">${head}
     <div class="summary"><section class="card outcome"><h2>${tapLabel(s.delay)}</h2><strong>${timingText(s)}</strong>
       <p>${s.delay===null?'No interval recorded. Try again.':'Tap time minus screen cue time. Negative is early, positive is late.'}</p>
@@ -260,7 +335,7 @@ function report(s){
 function setPlaying(on){
   playing=on;
   const guideButton=$('[data-action=guided-listen]');
-  if(guideButton)guideButton.textContent=on?'Stop example audio':'Replay example audio';
+  if(guideButton)guideButton.textContent=on?gl('stopAudio'):gl('audio');
   if(!$('.player'))return;
   $('.player').classList.toggle('playing',on);
   $('.player button').innerHTML=icon(on?'square':'play',on?17:21);
@@ -268,6 +343,7 @@ function setPlaying(on){
   $('.player span').textContent=on?'Stop':'Listen';
 }
 function stopAudio(){
+  try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(error){}
   if(player){player.pause();player=null}
 
   setPlaying(false);
@@ -275,45 +351,56 @@ function stopAudio(){
 function listen(inGuided=false){
   if(playing){stopAudio();return}
   const last=guided&&(guided.attempts.includes(null)?null:guided.attempts[guided.attempts.length-1]);
-  const tip=inGuided?(guidedLabel(last)==='near'?'clean':guidedLabel(last)):$('.coach').dataset.tip;
+  const tip=inGuided?(guideStatus(last)==='near'?'clean':guideStatus(last)==='miss'?'miss':guideStatus(last)):$('.coach').dataset.tip;
   const prefix=['','hi-','kn-'][inGuided?guided.lang:language];
   player=new Audio('assets/voice/'+prefix+tip+'.mp3');
   player.onended=()=>setPlaying(false);
   setPlaying(true);
-  player.play().catch(()=>{setPlaying(false);notify('Audio unavailable. Read the coach tip above.')});
+  player.play().catch(()=>{setPlaying(false);notify(inGuided?gl('audioError'):'Audio unavailable. Read the coach tip above.')});
 }
 
 // Use one monotonic clock. For early taps wait for the actual cue frame before calculating.
-function start(inGuided=false){
+function start(inGuided=false,familiar=false){
   $('#notice').textContent='';stopAudio();cancelAnimationFrame(frame);window.scrollTo(0,0);
-  current={start:performance.now(),wait:1600+Math.random()*900,paused:null,cue:null,input:null,guided:inGuided};
+  if(inGuided){enableCueSound();cueVibration('prepare')}
+  const untimed=inGuided&&!familiar&&guided.mode==='untimed';
+  current={start:performance.now(),wait:1600+Math.random()*900,paused:null,cue:null,input:null,guided:inGuided,familiar,untimed};
   main.innerHTML=`<section class="card capture">
-    <div class="row"><span class="eyebrow">${icon('hand',18)} ${inGuided?'Guided screen · attempt '+(guided.attempts.length+1)+'/2':'Screen timing'}</span>${button('exit',icon('x'),'close')}</div>
-    <h1 id="cue" aria-live="polite">${inGuided?guidedText('wait'):'Get ready'}</h1><p>${inGuided?guidedText('ready'):'Press once when the button turns blue.'}</p>
-    ${button('tap',icon('hand',38)+(inGuided?guidedText('wait'):'Wait'),'tap')}
-    <p>Tap or press Space · No breathing required</p>
-    <div class="controls">${inGuided?'':button('pause',icon('pause',16)+' Pause')}${button('restart',icon('rotate-ccw',16)+' Restart')}</div>
+    <div class="row"><span class="eyebrow">${icon('hand',18)} ${inGuided?(familiar?gt('familiarTitle'):gt('attempt',{n:guided.attempts.length+1})):'Screen timing'}</span>${button('exit',icon('x'),'close')}</div>
+    <h1 id="cue" aria-live="polite">${inGuided?gt('wait'):'Get ready'}</h1><p>${inGuided?gt(untimed?'readySlow':'ready'):'Press once when the button turns blue.'}</p>
+    ${button('tap',icon('hand',38)+(inGuided?gt('wait'):'Wait'),'tap')}
+    <p>${inGuided?gt('input'):'Tap or press Space · No breathing required'}</p>
+    <div class="controls">${inGuided?'':button('pause',icon('pause',16)+' Pause')}${button('restart',icon('rotate-ccw',16)+(inGuided?gt('restart'):' Restart'))}</div>
   </section>`;
-  $('.close').setAttribute('aria-label','Exit challenge');
-  $('.tap').focus({preventScroll:true});tick();
+  $('.close').setAttribute('aria-label',inGuided?gl('cancel'):'Exit challenge');
+  if(untimed){$('.tap').disabled=true;main.focus({preventScroll:true})}else $('.tap').focus({preventScroll:true});
+  tick();
+}
+function finishGuide(value){
+ const c=current;cueVibration('complete');
+ if(c.familiar){guided.familiar=value;showGuided();return}
+ if(value===null){guided.attempts.push(null);guided.confidence.push(null);showGuided();return}
+ guided.pending={delay:value};showGuided();
 }
 function tap(now=performance.now()){
-  if(!current||current.paused!==null||current.input!==null||modal.open)return;
+  if(!current||current.paused!==null||current.input!==null||modal.open||current.untimed&&current.cue===null)return;
   const clock=performance.now();
   current.input=Number.isFinite(now)&&Math.abs(clock-now)<60000?now:clock;
-  if(current.cue===null)$('#cue').textContent=current.guided?guidedWord('recorded'):'Tap recorded';
+  if(current.cue===null)$('#cue').textContent=current.guided?gl('recorded'):'Tap recorded';
 }
 function tick(){
   const c=current, now=performance.now();
   if(now-c.start>=c.wait && c.cue===null){
     c.cue=now;
     $('.tap').classList.add('go');
-    $('.tap').textContent=c.guided?guidedWord('go'):'Tap now';
-    $('#cue').textContent=c.guided?guidedWord('go'):'Go';
+    $('.tap').textContent=c.guided?gl(c.untimed?'goSlow':'go'):'Tap now';
+    $('#cue').textContent=c.guided?gl(c.untimed?'goSlow':'go'):'Go';
+    if(c.untimed){$('.tap').disabled=false;$('.tap').focus({preventScroll:true})}
+    if(c.guided)cueVibration('cue');
   }
-  if(c.cue!==null && (c.input!==null||now-c.cue>=2500)){
-    const delay=c.input===null||c.input-c.cue>=2500?null:Math.round(c.input-c.cue);
-    if(c.guided){if(delay===null){guided.attempts.push(null);guided.confidence.push(null)}else guided.pending={delay};showGuided();return}
+  if(c.cue!==null && (c.input!==null||!c.untimed&&now-c.cue>=2500)){
+    const delay=c.untimed?'completed':c.input===null||c.input-c.cue>=2500?null:Math.round(c.input-c.cue);
+    if(c.guided){finishGuide(delay);return}
     const s={kind:'timing',at:Date.now(),delay};
     sessions.unshift(s);save('sessions',sessions);
     current=null;location.hash='report/'+s.at;return;
@@ -344,7 +431,7 @@ function route(){
     document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current','false'));
     showGuided();return;
   }
-  guided=null;delete document.body.dataset.guided;
+  guided=null;delete document.body.dataset.guided;updateChrome(false);
   const example=name==='example'&&Object.prototype.hasOwnProperty.call(scenarios,id)&&id!=='timing';
   const saved=name==='report'&&sessions.find(s=>s.at===+id);
   const page=example?'practice':saved?'history':Object.prototype.hasOwnProperty.call(titles,name)?name:'overview';
@@ -374,17 +461,34 @@ document.addEventListener('click',e=>{
     case 'listen':listen();break;
     case 'guided-open':guided=newGuided();if(location.hash==='#guided')route();else location.hash='guided';break;
     case 'guided-start':if(guided&&!guided.help&&!guided.pending&&guided.attempts.length<2)start(true);break;
+    case 'guided-familiar':if(guided&&!guided.attempts.length&&!guided.pending)start(true,true);break;
     case 'guided-confidence':
-      if(guided&&guided.pending&&[1,2,3,4].includes(+id)){guided.attempts.push(guided.pending.delay);guided.confidence.push(+id);guided.pending=null;showGuided()}break;
-    case 'guided-answer':
-      if(guided&&guided.attempts.length===2&&guided.answer===null&&['cue','tap'].includes(id)){guided.answer=id;showGuided();$('.guided-quiz').scrollIntoView({block:'start'})}break;
-    case 'guided-new':guided=newGuided(guidedLang());showGuided();break;
+      if(guided&&guided.pending&&[1,2,3,4].includes(+id)){guided.attempts.push(guided.pending.delay);guided.confidence.push(+id);guided.pending=null;guided.whatIf=null;guided.whatIfAnswer=null;showGuided()}break;
+    case 'guided-answer':{
+      const q=guided&&guided.questions[guided.questions.length-1];
+      if(q&&q.answer===null&&['cue','tap','together','unknown'].includes(id)){
+        q.answer=id;q.correctAnswer=id===q.correct;showGuided();$('.guided-quiz').scrollIntoView({block:'start'});
+      }
+      break;
+    }
+    case 'guided-scroll-quiz':if($('.guided-quiz')){$('.guided-quiz').scrollIntoView({block:'start'});const q=$('[data-action^="guided-answer:"]');if(q)q.focus({preventScroll:true})}break;
+    case 'guided-next':{
+      const q=guided&&guided.questions[guided.questions.length-1];
+      if(q&&q.answer!==null&&guided.questions.length===1){guided.questions.push(nextQuestion(guided));showGuided();$('.guided-quiz').scrollIntoView({block:'start'})}
+      break;
+    }
+    case 'guided-new':guided=newGuided(guided.lang,guided);showGuided();break;
+    case 'guided-untimed':guided=newGuided(guided.lang,Object.assign({},guided,{mode:'untimed'}));showGuided();break;
     case 'guided-help':if(guided){guided.help=true;showGuided()}break;
     case 'guided-exit':guided=null;location.hash='overview';route();break;
+    case 'guided-align':updateWhatIf(0);break;
+    case 'guided-sim':
+      if(guided&&['A','B','tie'].includes(id)&&$('#simFeedback')){guided.whatIfAnswer=id;$('#simFeedback').textContent=gl(id===(Math.abs(guided.whatIf)===240?'tie':Math.abs(guided.whatIf)<240?'A':'B')?'simCorrect':'simReview')}break;
+    case 'guided-read':if(guided)readLocal();break;
     case 'guided-listen':if(guided&&guided.attempts.length)listen(true);break;
     case 'begin':start();break;
-    case 'restart':start(Boolean(current&&current.guided));break;
-    case 'exit':if(current&&current.guided){guided.attempts.push(null);guided.confidence.push(null);showGuided()}else route();break;
+    case 'restart':start(Boolean(current&&current.guided),Boolean(current&&current.familiar));break;
+    case 'exit':if(current&&current.guided){finishGuide(null)}else route();break;
     case 'tap':tap();break;
     case 'pause':pause(el);break;
     case 'print':if(location.pathname.startsWith('/android_asset/'))location.href='vayusync://print';else window.print();break;
@@ -396,15 +500,24 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='guidedLang'&&guided){guided.lang=+e.target.value;showGuided();$('#guidedLang').focus();return}
+  if(guided&&['guidedLang','guidedMode','guidedRole','guidedHaptic','guidedSound'].includes(e.target.id)){
+    const id=e.target.id;
+    if(id==='guidedLang'&&[0,1,2].includes(+e.target.value))guided.lang=+e.target.value;
+    if(id==='guidedMode'&&!guided.attempts.length)guided.mode=e.target.value==='untimed'?'untimed':'timed';
+    if(id==='guidedRole')guided.role=e.target.value==='family'?'family':'educator';
+    if(id==='guidedHaptic')guided.haptic=e.target.checked;
+    if(id==='guidedSound')guided.sound=e.target.checked;
+    showGuided();const target=$('#'+id);if(target)target.focus();return;
+  }
   if(e.target.id==='lang'){
     stopAudio();language=+e.target.value;save('lang',language);
     const p=$('.coach p');p.lang=['en','hi','kn'][language];p.textContent=tips[$('.coach').dataset.tip][language];
   }
 });
+document.addEventListener('input',e=>{if(e.target.id==='whatIfRange')updateWhatIf(e.target.value)});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&current&&current.paused===null){
-    if(current.guided){guided.attempts.push(null);guided.confidence.push(null);showGuided()}
+    if(current.guided){finishGuide(null)}
     else pause($('[data-action=pause]'));
   }
 });

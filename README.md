@@ -1,52 +1,62 @@
 # VayuSync
 
-<p align="center">
-  <strong><a href="downloads/VayuSync-Competition.html">Offline demo</a></strong> &nbsp; · &nbsp;
-  <a href="downloads/VayuSync-Round1.pdf">Pitch PDF</a> &nbsp; · &nbsp;
-  <a href="ROADMAP.md">Roadmap</a>
-</p>
-
 **Learn it. Practise it. Remember it.**
 
-A [Pune pilot](https://pmc.ncbi.nlm.nih.gov/articles/PMC7567806/) found average inhaler technique scores fell from 10/10 in the clinic to 6.9/10 the next day among 30 of 70 recruits who completed video follow-up. An [international review](https://pubmed.ncbi.nlm.nih.gov/27060726/) estimated a 45% coordination error rate for metered-dose inhalers.
+An offline, multilingual respiratory learning companion proposed for pharmacists, respiratory educators and families.
 
-VayuSync proposes an offline learning companion for a pharmacist or respiratory educator. Each learner makes two practice attempts, reports confidence, sees the difference, explains a fresh example and, in the future, returns to test recall.
+[Offline browser demo](downloads/VayuSync-Competition.html) · [Judge APK](downloads/VayuSync-Judge.apk) · [Pitch PDF](downloads/VayuSync-Round1.pdf) · [Roadmap](ROADMAP.md)
 
-**Available now — v1.3, HealthTech idea round.** The app measures screen taps only. It has a real interactive lesson, simulated examples and prerecorded English, Hindi and Kannada audio. No camera or microphone sensing, live model inference, medical assessment or retention results run today.
+## Why it matters
 
-## Try the lesson
+A [Pune pilot](https://pmc.ncbi.nlm.nih.gov/articles/PMC7567806/) found mean inhaler technique scores fell from 10/10 in clinic to 6.9/10 the next day among 30 of 70 recruits who completed video follow-up. A separate [systematic review](https://pubmed.ncbi.nlm.nih.gov/27060726/) identified coordination among common metered-dose inhaler errors. These findings motivate our design; they do not validate our app.
 
-Download the [anonymous HTML](downloads/VayuSync-Competition.html) using **Download raw file**, then open it in a current browser. Switch to airplane mode. The session needs no medicine, inhaler or breathing exercise.
+**What if the learner becomes the teacher?**
 
-1. Start **Guided session** and choose a language.
-2. Tap early, then select a confidence level before revealing the result.
-3. Read the correction and compare the observed tap with an aligned screen example. Tap again at a different time and compare the two attempts.
-4. Scroll to **Teach it back**. Identify which event comes first in a fresh scripted question. A missed attempt produces Retry and prevents a timing comparison.
-5. Request a human demonstration if needed, or end the session to clear temporary results. The profile and personal tap history remain isolated.
+VayuSync guides one learner through practice, confidence, replay, correction and independent questions. Teach a virtual learner in VayuTeach, a scripted preview where a new example follows your feedback. Future native experiments would observe a medication-free prop and refuse unreliable results.
+
+## Round 1 · v1.4 available today
 
 <p align="center">
-  <img src="docs/guided-setup.png" width="31%" alt="Actual Android emulator screenshot of anonymous educator-led setup." />
-  <img src="docs/guided-pair.png" width="31%" alt="Offline browser test comparing two automated taps with the learner's selected language." />
-  <img src="docs/guided-retry.png" width="31%" alt="An unusable screen attempt prevents comparison and asks for a retry." />
+ <img src="docs/v14/ghost.png" width="30%" alt="Actual automated screen taps share one timeline." />
+ <img src="docs/v14/whatif.png" width="30%" alt="What-if slider changes simulated timing while preserving the recorded tap." />
+ <img src="docs/v14/teach-result.png" width="30%" alt="Scripted virtual learner shows an aligned example after a teaching response." />
 </p>
 
-[Fresh teach-back question screenshot](docs/guided-quiz.png) · [Live demo script](DEMO.md)
+1. Start guided session. Choose a language, timed or untimed practice, and optional supporter/caregiver, sound and haptic settings. Try a separate familiarisation tap if desired.
+2. Try twice, report confidence, then view the observed tap or untimed completion. Compare valid timed attempts on the same timeline.
+3. Open **What-If Simulator**; move the example marker. The recorded tap stays fixed. Compare two simulated alternatives.
+4. Choose **Teach it back**. A scripted virtual learner asks for help. Choose the event order or insufficient evidence. The next question adapts to the response and expressed uncertainty.
+5. See the **Learning Passport** preview: understanding, practice, confidence, recall (unassessed), educator review and next step. Request a demonstration or end the session to clear temporary data.
 
-These are emulator and automated browser test screenshots. Tap values come from test interactions and will vary. Separate scripted scenarios such as +720 ms remain examples. No video or clinical measurement is included.
+<p align="center">
+ <img src="docs/v14/setup-kn.png" width="31%" alt="Kannada setup screen." />
+ <img src="docs/v14/untimed-result.png" width="31%" alt="Untimed completion without delay estimate." />
+ <img src="docs/v14/passport.png" width="31%" alt="Individual session summary with no recall claim." />
+</p>
 
-## What we would test next
+Screenshots show automated local browser interactions; numbers vary with each attempt. [Live walkthrough](DEMO.md) · [Retry screenshot](docs/v14/retry.png).
 
-| Stage | Deliverable |
+### Evidence boundaries
+
+| Available / observed | Scripted / illustrative | Proposed for later |
+| --- | --- | --- |
+| Screen cue/tap timestamps or untimed completion, confidence self-report, answers to two authored examples, separate counts and reset. | Aligned reference, What-If slider, virtual learner dialogue and correction animation. | Physical press, quality sensors, local model, independently validated audio, actual recall, persistent Passport, module QR and institutional aggregate dashboard. |
+
+**No camera detection, breathing analysis, clinical grade, diagnosis, medication advice, live model inference or clinical efficacy.** A screen tap cannot measure inhaler technique. Optional haptic and sound requests depend on device support. Read-aloud chooses only a matching device-installed local voice if available; bundled example audio remains available. Fluent review, TalkBack, actual vibration and eyes-free operation need physical-phone validation.
+
+## Competition development
+
+| Stage | Goal |
 | --- | --- |
-| Round 1 · Available | A private screen-based lesson, measured taps, confidence, graphic replay, fresh question, refusal and reset. |
-| Round 2 · Proposed | A harmless camera-tracked prop, press-relative-to-cue detection, physical replay and blocked-marker refusal. Compare a local vision model against a simpler tracker. Conditional audio tests investigate actual release and breath onset separately. |
-| Final · Proposed | A judge controls the physical press and hides the marker. Show reliable observations, failure behaviour, actual on-device model and measured performance. Demonstrate independent practice and recall only with real evidence. |
+| Idea deadline · 15 Dec | Working educational journey, research, honest scope and gated plan. |
+| After shortlist · 16–20 Dec | CameraX prop press relative to cue, calibrated marker baseline, meaningful local model comparison, observation quality/refusal, physical replay and approved adult usability tests. |
+| Grand Finale · 26–27 Dec | Reproduce calibrated press, obstruction refusal and independent comprehension on iQOO 16. Measure real performance and learning evidence where available. Constrained conversational VayuTeach only if evaluated. |
 
-[Engineering plan and gates](ROADMAP.md) · [Learning pilot protocol](PILOT.md) · [Research and prior art](EVIDENCE.md) · [Acoustic bench protocol](BENCH.md)
+[Engineering gates and schedule](ROADMAP.md) · [Pilot and impact metrics](PILOT.md) · [Research and prior art](EVIDENCE.md) · [Acoustic protocol](BENCH.md) · [187-word idea pitch](SUBMISSION.md)
 
-**Existing solutions matter.** [Kata](https://synvero-health.com/problem-solution/) already describes phone audio/video coaching and [Virtual Teach-to-Goal](https://pmc.ncbi.nlm.nih.gov/articles/PMC5498276/) adaptive education. Our hypothesis is that a short, privacy-preserving lesson with observed practice, confidence, replay and later independent recall can be useful at a pharmacy or clinic. We will measure completion, comprehension, actual next-day recall, help and failure cases. We have no efficacy or adoption results.
+Kata already describes audio/video coaching, and Virtual Teach-to-Goal adaptive education has research precedent. The proposed differentiator is a testable learning journey, especially what-if experimentation, accessible practice, teaching another learner and later independent recall. No global uniqueness claim.
 
-The prospective buyer is a clinic or pharmacy training lead. Essential learner access would be free; paid institutional deployment and regional-language educator support are hypotheses to validate. No health records or accounts are needed for the shared screen lesson.
+Who may pay: clinic education or pharmacy training leads for reviewed regional-language content and institutional rollout. Essential learner access would stay free. User studies, economics and willingness to pay remain untested. No ads or sale of health data.
 
 ## Team
 
@@ -55,54 +65,36 @@ The prospective buyer is a clinic or pharmacy training lead. Essential learner a
 | **B. Shanmuga Sachin** | Team Lead |
 | **Suhas B. H.** | Team Member |
 
-## Downloads and verification
+## Downloads
 
-Choose a **v1.3** download below. The legacy files `VayuSync-demo.apk` and `VayuSync-Kali.zip` are v1.1 and can show a blank screen on older WebViews.
-
-| Choose a version | Best use |
+| Build | Use |
 | --- | --- |
-| [Anonymous HTML](downloads/VayuSync-Competition.html) | Hand the screen to someone else. Profile editing is disabled and attempts stay in memory. |
-| [Personal HTML](downloads/VayuSync-Round1.html) | Keep an optional display name, language and tap history locally when browser storage is available. |
-| [Android APK](downloads/VayuSync-R1.apk) | Install **VayuSync R1** on a personal phone with an up-to-date WebView. No app permissions requested. |
-| [Kali installer](downloads/VayuSync-R1-Kali.zip) | Install the same APK by USB with ADB. |
+| [VayuSync Judge APK](downloads/VayuSync-Judge.apk) | Dedicated anonymous package. Every launch anonymous; personal profile and persistent records disabled. Printing blocked on native Judge. |
+| [Personal APK](downloads/VayuSync-R1.apk) | Updates v1.2/v1.3 with the existing preview signature. Name, history and language optional/local; guided lessons memory-only. |
+| [Kali / ADB ZIP](downloads/VayuSync-R1-Kali.zip) | Both signed APKs with a hash-checking installer. |
+| [Anonymous HTML](downloads/VayuSync-Competition.html) | Download raw file, open in modern browser. |
+| [Personal HTML](downloads/VayuSync-Round1.html) | Optional personal profile and isolated guided lesson. |
+| [Legacy archive](downloads/archive/README.md) | v1.1 artifacts only; avoid for judging. |
 
-### Anonymous competition mode
-
-On loaned hardware, follow organiser rules and use the **Anonymous** HTML only if permitted. Close the page between users. Never enter personal data. The Android competition flag lasts one launch. The app icon can reopen personal mode.
-
-<details>
-<summary><strong>Personal mode and privacy</strong></summary>
-
-Open the profile icon → **Edit name → Save**. **Remove name** keeps the history. **Clear history** keeps the profile and language. Guest mode still saves attempts. Other people with the device can see them. Reports omit the display name.
-
-The guided flow uses memory only. The personal mode still allows local name, language and tap history. The demo stores no recordings. Its fonts, artwork and synthesized speech are bundled locally. Input and rendering latency can affect the screen-timing result. The demo provides no assessment of inhaler technique.
-
-</details>
+For judging, install on an authorized device, open the Judge icon, check Anonymous and switch to airplane mode. Both APKs request only normal vibration permission, no camera, microphone, internet, storage or location permissions. Follow organizer restrictions on loaned hardware.
 
 <details>
-<summary><strong>Install on Android or Kali and verify the APK</strong></summary>
+<summary><strong>Install and verify</strong></summary>
 
-Version 1.3 uses the same signing certificate and package as v1.2; the earlier preview package was separate from v1.1. Package `in.vayusync.roundone` can coexist with v1.1. Its profiles and history stay separate from v1.1. Version 1.2 can be updated in place. Keep the existing installation if Android reports a signing conflict.
-
-With one authorised USB phone and ADB installed, extract the ZIP into a fresh folder.
+Extract the ZIP into a fresh folder. Connect one authorized USB phone with ADB.
 
 ```bash
-cd ~/Downloads
-unzip VayuSync-R1-Kali.zip -d VayuSync-1.3
-cd VayuSync-1.3
 bash install.sh --competition
+# Personal mode: bash install.sh
 ```
 
-For personal mode use `bash install.sh`. The installer checks the APK hash and foreground activity. To restart anonymously without reinstalling, run this command.
-
-```bash
-adb -d shell am start -S -W -n in.vayusync.roundone/in.vayusync.demo.MainActivity --ez competition true
-```
+Judge package is in.vayusync.roundone.judge; personal remains in.vayusync.roundone. Do not uninstall or overwrite a signing conflict. No personal data on loaned devices. Guided results clear on exit or reload; raw recordings do not exist. User-initiated print in personal mode excludes the profile and other personal history.
 
 APK SHA-256
 
 ```text
-d6834a16155f1be86318c7a2ba53aeeee64145df0c909436a155fc0982a9081f
+7507e6597bc5fbb03042cad1bf75bb5956f593265257c5865ed761d418d99b14 VayuSync-R1.apk
+c76be2cab04e316e80222e4924a7a6b0913f77885dcafd71a0429a8c82feef6a VayuSync-Judge.apk
 ```
 
 </details>
@@ -110,36 +102,29 @@ d6834a16155f1be86318c7a2ba53aeeee64145df0c909436a155fc0982a9081f
 <details>
 <summary><strong>Build, tests and limitations</strong></summary>
 
-Use Python 3, Node.js, Playwright, Chromium and Poppler’s pdftotext. Set `CHROMIUM` if your executable differs from `/usr/bin/chromium`. These commands use a fresh checkout of the current branch.
+Use Python 3, Node.js, Playwright, Chromium and pdftotext. Set CHROMIUM if the browser is elsewhere.
 
 ```bash
-git clone https://github.com/Sachin-1221/VayuSync.git VayuSync-review
-cd VayuSync-review
-git switch main
-python3 bundle.py VayuSync-Round1.html
+python3 bundle.py downloads/VayuSync-Round1.html
 python3 bundle.py --competition downloads/VayuSync-Competition.html
-node test.cjs VayuSync-Round1.html
+node learning.test.cjs
+node test.cjs downloads/VayuSync-Round1.html
 node guided.test.cjs
 ```
 
-For Android, open the `android` folder with SDK 35, JDK 17, Gradle 8.9 and Python 3 available. Run `gradle :app:assembleDebug` from that folder. The asset task bundles the HTML. The downloadable APK was built directly with AAPT2, javac, D8, zipalign and apksigner. Local builds use a different key.
+Gradle personalDebug and judgeDebug use Java 17 and SDK 35 in android. The distributed previews use AAPT2, javac, D8, zipalign and apksigner. Local builds may have a different signing key.
 
-**Checked on 14 December 2026.** Offline Chromium tests passed for nine widths, keyboard and touch, profiles, storage failure, print privacy, anonymous mode, five simulations and three audio languages. The guided test additionally passed four widths, language selection, confidence-before-reveal, replay, independent teach-back, negative cases, human handoff, local-data isolation and offline reset. The v1.3 APK updated v1.2 with the same signing certificate and displayed the anonymous home and guided setup on an Android 9 emulator with WebView 66. Full phone interaction, translation review, physical sensor tests and real learner outcomes remain pending. The APK, HTML and installer were checked for consistency.
+**Verified 14 Dec:** logic and browser checks passed. Guided tests cover offline mode, language rendering, cue dispatch stubs, separate familiarisation, caregiver, untimed response, confidence, replay, isolated slider, adaptive questions, failure, handoff, print and reset. Original personal use and simulated examples remain tested. New views visually inspected. APK assets, ZIP and SHA-256 match the HTML. [QA details](QA.md).
 
-**Still unverified.** Physical-phone behaviour, Android printing, translation and pronunciation quality, audio sensing and learner outcomes. The [standalone WAV utility](tools/bench.py) uses a threshold rule and has no recorded trial results.
+**Outstanding:** physical-phone end-to-end testing; actual haptic/sound and local speech availability; fluent Hindi/Kannada review; TalkBack and eyes-free validation; native sensing/models; educator feedback and real recall. No invented performance or learning results.
 
 </details>
 
 <details>
-<summary><strong>Project history and credits</strong></summary>
+<summary><strong>Attribution and history</strong></summary>
 
-The initial 13 December 2026 demo combined a timed tap with scripted checks. The revised screen challenge keeps the two separate. The team supplied the concept and checklist. The inhaler illustration was AI-generated for the prototype.
+Work began on 13 December in the Cup window. Earlier versions separated measured taps from scripted examples. V1.4 adds the accessible guided journey. Continue development only within permitted round rules. UI and authored exercise logic developed independently. [Evidence and prior art](EVIDENCE.md).
 
-Icons come from Lucide 1.91.0. Inter, Manrope, Noto Sans Devanagari and Noto Sans Kannada come from Fontsource. See the [bundled licences](assets). English clips use Flite SLT. Hindi and Kannada clips use eSpeak NG via Echogarden.
+Project-generated inhaler illustration. Icons from Lucide; Inter, Manrope, Noto Sans Devanagari and Noto Sans Kannada from Fontsource. Bundled licenses under assets. English clips use Flite SLT, Hindi/Kannada use eSpeak NG via Echogarden; clips and translations need fluent review. No model bundled. Independent participant project for [Builders Cup India](https://iqoobuilderscup.reskilll.com/), sponsored by iQOO; event sponsorship does not imply endorsement.
 
 </details>
-
----
-
-Independent HealthTech project for the [Builders Cup India](https://iqoobuilderscup.reskilll.com/), sponsored by iQOO. Sponsorship of the event does not imply endorsement of VayuSync.
-

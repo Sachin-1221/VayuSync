@@ -8,20 +8,33 @@ android {
         applicationId 'in.vayusync.roundone'
         minSdk 26
         targetSdk 34
-        versionCode 4
-        versionName '1.3-demo'
+        versionCode 5
+        versionName '1.4-demo'
+        manifestPlaceholders = [appLabel: 'VayuSync R1']
     }
-    sourceSets.main.assets.srcDirs = ["$buildDir/demoAssets"]
+    flavorDimensions += 'audience'
+    productFlavors {
+        personal { dimension 'audience' }
+        judge {
+            dimension 'audience'
+            applicationIdSuffix '.judge'
+            manifestPlaceholders = [appLabel: 'VayuSync Judge']
+        }
+    }
+    sourceSets.personal.assets.srcDirs = ["$buildDir/demoAssets/personal"]
+    sourceSets.judge.assets.srcDirs = ["$buildDir/demoAssets/judge"]
 }
 def webRoot = file('../..')
-def bundle = file("$buildDir/demoAssets/index.html")
-tasks.register('bundleDemo', Exec) {
-    workingDir webRoot
-    inputs.files(fileTree(webRoot) {
-        include 'index.html', 'style.css', 'engine.js', 'app.js', 'assets/**', 'bundle.py'
-    })
-    outputs.file bundle
-    doFirst { bundle.parentFile.mkdirs() }
-    commandLine 'python3', 'bundle.py', bundle.absolutePath
+['personal','judge'].each { audience ->
+    def bundle = file("$buildDir/demoAssets/$audience/index.html")
+    def bundler = tasks.register("bundleDemo${audience.capitalize()}", Exec) {
+        workingDir webRoot
+        inputs.files(fileTree(webRoot) {
+            include 'index.html', 'style.css', 'engine.js', 'learning.js', 'app.js', 'assets/**', 'bundle.py'
+        })
+        outputs.file bundle
+        doFirst { bundle.parentFile.mkdirs() }
+        commandLine (['python3', 'bundle.py'] + (audience == 'judge' ? ['--competition'] : []) + [bundle.absolutePath])
+    }
+    preBuild.dependsOn bundler
 }
-preBuild.dependsOn bundleDemo

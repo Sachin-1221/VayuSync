@@ -23,7 +23,7 @@ for path in (root / 'assets').iterdir():
         css = css.replace(f'url(assets/{path.name})', f'url({data(path, mime)})')
 html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>{css}</style>')
 voices = {p.stem: data(p, 'audio/mpeg') for p in sorted((root / 'assets/voice').glob('*.mp3'))}
-for js in ['assets/icons.js', 'engine.js', 'app.js']:
+for js in ['assets/icons.js', 'engine.js', 'learning.js', 'app.js']:
     code = (root / js).read_text()
     if js == 'app.js':
         code = 'const voices=' + json.dumps(voices) + ';\n' + code.replace(

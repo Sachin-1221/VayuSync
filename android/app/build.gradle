@@ -5,11 +5,11 @@ android {
     namespace 'in.vayusync.demo'
     compileSdk 35
     defaultConfig {
-        applicationId 'in.vayusync.demo'
+        applicationId 'in.vayusync.roundone'
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName '1.1-demo'
+        versionCode 3
+        versionName '1.2-demo'
     }
     sourceSets.main.assets.srcDirs = ["$buildDir/demoAssets"]
 }

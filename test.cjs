@@ -13,6 +13,14 @@ const {execFileSync}=require('node:child_process');
   const url='http://localhost/';
   const personal=fs.readFileSync(process.argv[2]||'VayuSync-Round1.html');
   const competition=fs.readFileSync('downloads/VayuSync-Competition.html');
+  // Catch the startup regressions observed on WebView 66.
+  for(const source of ['engine.js','app.js']){
+    assert.doesNotMatch(fs.readFileSync(source,'utf8'),/\?\?|\?\.|catch\s*\{|Object\.hasOwn\(|\.replaceChildren\(/);
+  }
+  await p.addInitScript(()=>{
+    delete Object.hasOwn;
+    delete Element.prototype.replaceChildren;
+  });
   await p.route('**/*',route=>{
     const dest=route.request().url();
     if(![url,url+'?competition=1',url+'anonymous'].includes(dest)){

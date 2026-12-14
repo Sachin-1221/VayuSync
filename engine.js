@@ -43,7 +43,7 @@ function audit(s) {
     8:[s.hold>=8,s.hold+' s · target ≥8 s']
   };
   const rows=checklist.map(([name],i)=>{
-    const [pass,note]=values[i]??[true,'Simulated prompt'];
+    const [pass,note]=values[i] || [true,'Simulated prompt'];
     return {name,pass,note};
   });
   const tip=sync===null?'noise':s.shake<3?'shake':s.angle>20?'seal':!sync?(s.delay<0?'early':'late'):s.inhale<3?'inhale':s.hold<8?'short':'clean';

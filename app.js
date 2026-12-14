@@ -14,19 +14,22 @@ function storageWarning(){
 }
 function read(key,fallback){
   if(anonymousMode)return fallback;
-  try{return JSON.parse(localStorage.getItem('vayu-'+key))??fallback}
-  catch{storageWarning();return fallback}
+  try{
+    const value=JSON.parse(localStorage.getItem('vayu-'+key));
+    return value==null ? fallback : value;
+  }
+  catch(error){storageWarning();return fallback}
 }
 function save(key,value){
   if(anonymousMode)return;
   try{localStorage.setItem('vayu-'+key,JSON.stringify(value))}
-  catch{storageWarning()}
+  catch(error){storageWarning()}
 }
 // A missing key prompts once. An empty string represents an explicit guest choice.
 let profile=read('profile',null);
 if(typeof profile!=='string')profile=null;
 const stored=read('sessions',[]);
-let sessions=Array.isArray(stored)?stored.filter(s=>s && Object.hasOwn(scenarios,s.kind) &&
+let sessions=Array.isArray(stored)?stored.filter(s=>s && Object.prototype.hasOwnProperty.call(scenarios,s.kind) &&
   Number.isFinite(s.at) && (s.delay===null || Number.isFinite(s.delay))):[];
 let language=read('lang',0), current, frame, toast, player, playing=false;
 if(![0,1,2].includes(language))language=0;
@@ -101,7 +104,7 @@ function nameForm(first=false){
 }
 modal.addEventListener('close',()=>{
   if(profile===null&&!anonymousMode){profile='';save('profile','')}
-  modal.replaceChildren();
+  modal.textContent='';
 });
 const timingText=s=>s.delay===null?'No tap':signed(s.delay)+' ms';
 const taps=()=>sessions.filter(isTap);
@@ -269,9 +272,9 @@ function route(){
   current=null;cancelAnimationFrame(frame);stopAudio();
   if(modal.open)modal.close();
   const [name,id]=location.hash.slice(1).split('/');
-  const example=name==='example'&&Object.hasOwn(scenarios,id)&&id!=='timing';
+  const example=name==='example'&&Object.prototype.hasOwnProperty.call(scenarios,id)&&id!=='timing';
   const saved=name==='report'&&sessions.find(s=>s.at===+id);
-  const page=example?'practice':saved?'history':Object.hasOwn(titles,name)?name:'overview';
+  const page=example?'practice':saved?'history':Object.prototype.hasOwnProperty.call(titles,name)?name:'overview';
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+page?'page':'false'));
   main.innerHTML=example?report(sample(id)):saved?report(saved):({overview:home,practice,history:historyPage,guide})[page]();
   if($('.player'))setPlaying(false);

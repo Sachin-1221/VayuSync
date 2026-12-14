@@ -378,6 +378,25 @@ dialog .primary{width:100%;margin-top:18px}
  .tap{width:min(168px,27vh);margin:13px auto;font-size:20px}
  .capture .controls{gap:12px}
 }
+
+/* WebView 66 lacks responsive math, aspect-ratio and inset. */
+@supports not (width:min(50vw,250px)){
+ .wrap{width:92%;max-width:1180px}
+ main.wrap{padding-top:20px}
+ dialog{width:94%;max-width:420px}
+ .hero:before{right:0;top:6%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%)}
+ .pairs strong,.outcome strong{font:800 19px Manrope}
+ .dashboard>*+*,.options>*+*{margin-top:12px}
+ .pairs,.summary,.options,.dashboard{grid-gap:10px}
+ .primary svg,.outline svg,.sq,.avatar{margin-right:6px}
+ .hero h1{font-size:5.5vw}
+ #nameLabel{max-width:64px}
+}
+@supports not (aspect-ratio:1){
+ .tap,.visual{width:154px;height:154px}
+ .visual>*,.gauge svg{top:0;left:0;right:0;bottom:0}
+ .visual>.device{top:7%;bottom:7%;left:7%;right:7%}
+}
 </style>
 </head>
 <body>
@@ -391,7 +410,7 @@ VayuSync <b>PRO</b></a>
 <div class="tools"><span class="pill"><i></i>Demo mode</span><button class="profile" data-action="settings" aria-label="Profile &amp; settings" aria-haspopup="dialog"><span class="avatar"></span><span id="nameLabel">Guest</span></button></div>
 </div></header>
 <aside id="storage" class="wrap" role="status" hidden></aside>
-<main class="wrap" tabindex="-1"></main>
+<main class="wrap" tabindex="-1"><p>If the demo does not load, update Android System WebView or open the downloaded HTML in a current browser.</p></main>
 <footer class="wrap"><span data-icon="shield-check">Offline · Data stays on this device</span><span data-icon="info">Screen timing only · No breath detection</span></footer>
 <dialog aria-labelledby="dialogTitle"></dialog>
 <div id="notice" role="status"></div>
@@ -443,7 +462,7 @@ function audit(s) {
     8:[s.hold>=8,s.hold+' s · target ≥8 s']
   };
   const rows=checklist.map(([name],i)=>{
-    const [pass,note]=values[i]??[true,'Simulated prompt'];
+    const [pass,note]=values[i] || [true,'Simulated prompt'];
     return {name,pass,note};
   });
   const tip=sync===null?'noise':s.shake<3?'shake':s.angle>20?'seal':!sync?(s.delay<0?'early':'late'):s.inhale<3?'inhale':s.hold<8?'short':'clean';
@@ -479,19 +498,22 @@ function storageWarning(){
 }
 function read(key,fallback){
   if(anonymousMode)return fallback;
-  try{return JSON.parse(localStorage.getItem('vayu-'+key))??fallback}
-  catch{storageWarning();return fallback}
+  try{
+    const value=JSON.parse(localStorage.getItem('vayu-'+key));
+    return value==null ? fallback : value;
+  }
+  catch(error){storageWarning();return fallback}
 }
 function save(key,value){
   if(anonymousMode)return;
   try{localStorage.setItem('vayu-'+key,JSON.stringify(value))}
-  catch{storageWarning()}
+  catch(error){storageWarning()}
 }
 // A missing key prompts once. An empty string represents an explicit guest choice.
 let profile=read('profile',null);
 if(typeof profile!=='string')profile=null;
 const stored=read('sessions',[]);
-let sessions=Array.isArray(stored)?stored.filter(s=>s && Object.hasOwn(scenarios,s.kind) &&
+let sessions=Array.isArray(stored)?stored.filter(s=>s && Object.prototype.hasOwnProperty.call(scenarios,s.kind) &&
   Number.isFinite(s.at) && (s.delay===null || Number.isFinite(s.delay))):[];
 let language=read('lang',0), current, frame, toast, player, playing=false;
 if(![0,1,2].includes(language))language=0;
@@ -566,7 +588,7 @@ function nameForm(first=false){
 }
 modal.addEventListener('close',()=>{
   if(profile===null&&!anonymousMode){profile='';save('profile','')}
-  modal.replaceChildren();
+  modal.textContent='';
 });
 const timingText=s=>s.delay===null?'No tap':signed(s.delay)+' ms';
 const taps=()=>sessions.filter(isTap);
@@ -734,9 +756,9 @@ function route(){
   current=null;cancelAnimationFrame(frame);stopAudio();
   if(modal.open)modal.close();
   const [name,id]=location.hash.slice(1).split('/');
-  const example=name==='example'&&Object.hasOwn(scenarios,id)&&id!=='timing';
+  const example=name==='example'&&Object.prototype.hasOwnProperty.call(scenarios,id)&&id!=='timing';
   const saved=name==='report'&&sessions.find(s=>s.at===+id);
-  const page=example?'practice':saved?'history':Object.hasOwn(titles,name)?name:'overview';
+  const page=example?'practice':saved?'history':Object.prototype.hasOwnProperty.call(titles,name)?name:'overview';
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+page?'page':'false'));
   main.innerHTML=example?report(sample(id)):saved?report(saved):({overview:home,practice,history:historyPage,guide})[page]();
   if($('.player'))setPlaying(false);

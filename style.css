@@ -370,3 +370,22 @@ dialog .primary{width:100%;margin-top:18px}
  .tap{width:min(168px,27vh);margin:13px auto;font-size:20px}
  .capture .controls{gap:12px}
 }
+
+/* WebView 66 lacks responsive math, aspect-ratio and inset. */
+@supports not (width:min(50vw,250px)){
+ .wrap{width:92%;max-width:1180px}
+ main.wrap{padding-top:20px}
+ dialog{width:94%;max-width:420px}
+ .hero:before{right:0;top:6%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%)}
+ .pairs strong,.outcome strong{font:800 19px Manrope}
+ .dashboard>*+*,.options>*+*{margin-top:12px}
+ .pairs,.summary,.options,.dashboard{grid-gap:10px}
+ .primary svg,.outline svg,.sq,.avatar{margin-right:6px}
+ .hero h1{font-size:5.5vw}
+ #nameLabel{max-width:64px}
+}
+@supports not (aspect-ratio:1){
+ .tap,.visual{width:154px;height:154px}
+ .visual>*,.gauge svg{top:0;left:0;right:0;bottom:0}
+ .visual>.device{top:7%;bottom:7%;left:7%;right:7%}
+}

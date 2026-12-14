@@ -1,8 +1,7 @@
-[![VayuSync — Did the press and the breath line up? HealthTech Round 1 concept. The +720 ms example is simulated.](docs/vayusync.png)](https://github.com/Sachin-1221/VayuSync/raw/main/docs/VayuSync-demo.mp4)
+# VayuSync
 
 <p align="center">
   <strong><a href="downloads/VayuSync-Competition.html">Offline demo</a></strong> &nbsp; · &nbsp;
-  <strong><a href="https://github.com/Sachin-1221/VayuSync/raw/main/docs/VayuSync-demo.mp4">42-second video</a></strong> &nbsp; · &nbsp;
   <a href="downloads/VayuSync-Round1.pdf">Pitch PDF</a> &nbsp; · &nbsp;
   <a href="ROADMAP.md">Roadmap</a>
 </p>
@@ -27,7 +26,7 @@ Choose **Download raw file** on the [demo page](downloads/VayuSync-Competition.h
   <img src="docs/retry.png" width="31%" alt="An unclear simulated release gives Retry with no estimated interval." />
 </p>
 
-In the [recording](https://github.com/Sachin-1221/VayuSync/raw/main/docs/VayuSync-demo.mp4), the second automated tap landed **342 ms closer** to the cue. Your numbers will vary. The simulated **+720 ms** stays fixed and never enters tap history. [Read the transcript](docs/walkthrough.md)
+The first screenshot shows two automated taps in the offline demo. Your results will vary. The simulated **+720 ms** example stays fixed and never enters tap history.
 
 ## What would a pharmacy gain?
 
@@ -135,7 +134,7 @@ For Android, open the `android` folder with SDK 35, JDK 17, Gradle 8.9 and Pytho
 
 The initial 13 December 2026 demo combined a timed tap with scripted checks. The revised screen challenge keeps the two separate. The team supplied the concept and checklist. The inhaler illustration was AI-generated for the prototype.
 
-Icons come from Lucide 1.91.0. Inter, Manrope, Noto Sans Devanagari and Noto Sans Kannada come from Fontsource. See the [bundled licences](assets). English clips use Flite SLT. Hindi and Kannada clips use eSpeak NG via Echogarden. The video includes the app’s English example, synchronised with its playback.
+Icons come from Lucide 1.91.0. Inter, Manrope, Noto Sans Devanagari and Noto Sans Kannada come from Fontsource. See the [bundled licences](assets). English clips use Flite SLT. Hindi and Kannada clips use eSpeak NG via Echogarden.
 
 </details>
 
